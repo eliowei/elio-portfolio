@@ -35,6 +35,9 @@ useSeoMeta({
   ogType: 'article',
   ogSiteName: 'Elio Wei',
   ogImage: () => `${config.public.siteUrl}${project.value?.cover}`,
+  // Covers vary in size: drop the site-wide 1200x630 from app.vue.
+  ogImageWidth: null,
+  ogImageHeight: null,
   twitterCard: 'summary_large_image',
   twitterTitle: () => project.value?.title,
   twitterDescription: () => project.value?.description,

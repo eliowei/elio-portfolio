@@ -82,6 +82,10 @@ export default defineNuxtConfig({
       robots: false
     }
   },
+  features: {
+    // The CJK @font-face rules are ~500KB. Inlined, they push the Open Graph tags that far down the HTML.
+    inlineStyles: false
+  },
   experimental: {
     // Vercel does not serve the extracted /_payload.json files (404 on every page change). Inline the data in the HTML instead.
     payloadExtraction: false

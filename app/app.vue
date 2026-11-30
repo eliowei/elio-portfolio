@@ -27,6 +27,9 @@ useSeoMeta({
   ogType: 'website',
   ogSiteName: 'Elio Wei',
   ogImage: `${config.public.siteUrl}/images/og-image-v2.jpg`,
+  // Lets Meta render the image on the very first share, before it has fetched it.
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
 
   twitterCard: 'summary_large_image',
   twitterImage: `${config.public.siteUrl}/images/og-image-v2.jpg`
