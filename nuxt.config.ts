@@ -74,6 +74,8 @@ export default defineNuxtConfig({
     '/**': {
       prerender: true
     },
+    // Reads the visitor's country from the request: must run on every request.
+    '/api/geo': { prerender: false },
     // Retired case pages may still be indexed or linked: send them to the work list.
     '/projects/personal-portfolio': { prerender: false, redirect: { to: '/#projects', statusCode: 301 } },
     '/projects/weather-bike-bot': { prerender: false, redirect: { to: '/#projects', statusCode: 301 } },

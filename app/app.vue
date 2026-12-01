@@ -2,7 +2,7 @@
   <ClientOnly>
     <PageOverlay />
     <Transition name="cookie">
-      <CookieBanner v-if="show" @accept="onAccept"  @reject="onReject" />
+      <CookieBanner v-if="banner" :mode="banner" @accept="accept" @reject="reject" @dismiss="dismiss" />
     </Transition>
   </ClientOnly>
 
@@ -19,9 +19,7 @@ const config = useRuntimeConfig()
 useHead({
   link: [{ rel: 'preload', as: 'image', href: '/images/sketchbook/page-tear-edge.webp', media: '(prefers-reduced-motion: no-preference)' }],
 })
-const { accept, reject, getConsent, loadGTM } = useConsent()
-const show = ref(false)
-const ENABLE_COOKIE_BANNER = true
+const { banner, init, accept, reject, dismiss } = useConsent()
 
 useSeoMeta({
   ogType: 'website',
@@ -35,33 +33,8 @@ useSeoMeta({
   twitterImage: `${config.public.siteUrl}/images/og-image-v2.jpg`
 })
 
-const onAccept = () => {
-  accept()
-  show.value = false
-}
-
-const onReject = () => {
-  reject()
-  show.value = false
-}
-
-const initializeAnalytics = () => {
-  if (!ENABLE_COOKIE_BANNER) {
-    loadGTM()
-    return
-  }
-
-  const consent = getConsent()
-
-  show.value = consent === null
-
-  if (consent?.analytics) {
-    loadGTM()
-  }
-}
-
 onMounted(() => {
-  const run = () => initializeAnalytics()
+  const run = () => init()
 
   if ('requestIdleCallback' in window) {
     requestIdleCallback(run, {

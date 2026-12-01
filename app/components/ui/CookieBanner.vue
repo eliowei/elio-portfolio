@@ -2,21 +2,23 @@
   <aside id="cookie-consent" class="cookie-note" role="region" aria-label="Cookie 使用說明">
     <p class="cookie-note-title">關於分析 Cookie</p>
     <p class="cookie-note-text">
-      本網站想使用分析 Cookie 了解大家怎麼瀏覽，作為改善內容的參考。你同意之後才會載入，不同意也能完整使用網站。
+      <template v-if="mode === 'choice'">本網站想使用 Google Analytics 的分析 Cookie 了解大家怎麼瀏覽，作為改善內容的參考。你同意之後才會載入，不同意也能完整使用網站。</template>
+      <template v-else>本網站使用 Cookie 分析流量，以改善瀏覽體驗。</template>
       <NuxtLink to="/privacy">隱私權說明</NuxtLink>
     </p>
     <div class="cookie-note-actions">
-      <button type="button" class="cookie-note-button" @click="reject">不同意</button>
-      <button type="button" class="cookie-note-button cookie-note-button--accept" @click="accept">同意</button>
+      <template v-if="mode === 'choice'">
+        <button type="button" class="cookie-note-button" @click="emit('reject')">不同意</button>
+        <button type="button" class="cookie-note-button cookie-note-button--accept" @click="emit('accept')">同意</button>
+      </template>
+      <button v-else type="button" class="cookie-note-button cookie-note-button--accept" @click="emit('dismiss')">知道了</button>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-const emit = defineEmits<{ accept: [], reject: [] }>()
-
-const accept = () => emit('accept')
-const reject = () => emit('reject')
+defineProps<{ mode: 'choice' | 'notice' }>()
+const emit = defineEmits<{ accept: [], reject: [], dismiss: [] }>()
 </script>
 
 <style scoped>

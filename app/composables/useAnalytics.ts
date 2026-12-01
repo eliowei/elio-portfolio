@@ -7,20 +7,11 @@ type ContactSource = | 'navbar' | 'home' | 'product_page' | 'footer'
 
 export const useAnalytics = () => {
 
+  // useConsent decides whether the event is sent, queued or dropped.
   const push = (
     event: string,
     params: Record<string, unknown> = {}
-  ) => {
-    if (!import.meta.client) return
-
-    try {
-      const consent = localStorage.getItem('cookie-consent')
-      if (!consent || !JSON.parse(consent)?.analytics) return
-      window.dataLayer?.push({ event, ...params })
-    } catch {
-      // Tracking must not interrupt navigation when browser storage is unavailable.
-    }
-  }
+  ) => sendAnalytics({ event, ...params })
 
   const sendProjectEvent = (event: string, project: ProjectAnalytics) => {
     push(event, {

@@ -12,33 +12,55 @@
         <p>
           你送出洽詢表單時，會提供姓名、電子郵件、專案類型、訊息內容，以及選填的預算區間。這些資料只用來回覆你的洽詢與討論合作，不會用於其他行銷或販售給第三方。
         </p>
-        <p>表單內容透過郵件服務（EmailJS）寄給網站經營者，因此會經過該服務傳送。</p>
+        <p>表單內容透過郵件服務（EmailJS）寄給網站經營者 Elio Wei，因此會經過該服務傳送。</p>
       </section>
 
       <section aria-labelledby="privacy-analytics">
-        <h2 id="privacy-analytics">二、分析 Cookie（需要你同意）</h2>
+        <h2 id="privacy-analytics">二、分析工具與 Cookie</h2>
         <p>
-          你同意之後，網站才會載入 Google Tag Manager，用來統計頁面瀏覽、瀏覽裝置與流量來源，作為改善內容的參考。你不同意時，這些工具完全不會載入，網站其餘功能不受影響。
+          本網站使用 Google Tag Manager 與 Google Analytics 4 了解大家怎麼瀏覽，作為改善內容的參考。本網站不投放廣告，也不把這些資料用於廣告或販售。Google Analytics 會設定以 <code>_ga</code> 開頭的 Cookie，資料由 Google 處理。記錄的內容包括：
         </p>
+        <ul>
+          <li>瀏覽的頁面、停留時間、流量來源、裝置與瀏覽器類型、大略的地區。</li>
+          <li>查看了哪個作品，以及點擊作品的展示或 GitHub 連結。</li>
+          <li>點擊社群連結與聯絡按鈕（以及按鈕所在位置）。</li>
+          <li>送出洽詢表單時選的專案類型與預算區間。不會記錄姓名、電子郵件或訊息內容。</li>
+        </ul>
+        <p>載入方式依你所在的地區而不同（地區由網站主機 Vercel 依 IP 位址判斷）：</p>
+        <ul>
+          <li>歐盟、冰島、列支敦斯登、挪威、英國、瑞士，或無法判斷地區時：你按下「同意」之後才會載入；不同意或沒有回應時不會載入。</li>
+          <li>其他地區：進入網站即載入，畫面會顯示提示。</li>
+          <li>你在這個瀏覽器按過「不同意」的話，不論地區都不會載入。</li>
+        </ul>
         <p>
-          你的選擇會記在你自己的瀏覽器裡（localStorage），網站不會因此追蹤你到其他網站。
+          你的選擇（<code>cookie-consent</code>）與是否看過提示（<code>cookie-notice</code>）會記在你自己的瀏覽器裡（localStorage）。你也可以透過瀏覽器設定封鎖或刪除 Cookie，或安裝 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics 停用外掛</a>。
         </p>
-        <p>
-          <button type="button" class="ink-button ink-outline" @click="changeChoice">重新選擇 Cookie 偏好</button>
+        <p v-if="canChoose">
+          <button type="button" class="ink-button ink-outline" @click="reopen">重新選擇 Cookie 偏好</button>
         </p>
-        <p v-if="changed" class="privacy-done" role="status">已清除你的選擇，重新整理頁面後會再次詢問。</p>
+      </section>
+
+      <section aria-labelledby="privacy-services">
+        <h2 id="privacy-services">三、第三方服務</h2>
+        <p>以下服務可能依各自的政策處理你的瀏覽資訊（例如 IP 位址與瀏覽器類型）：</p>
+        <ul>
+          <li>Vercel：網站主機。</li>
+          <li>Google Tag Manager、Google Analytics 4：流量分析。</li>
+          <li>EmailJS：寄送洽詢表單的內容。</li>
+          <li>Google Fonts：部分展示頁面（/demo）會向 Google 的伺服器請求字型檔。</li>
+        </ul>
       </section>
 
       <section aria-labelledby="privacy-rights">
-        <h2 id="privacy-rights">三、你的權利</h2>
+        <h2 id="privacy-rights">四、你的權利</h2>
         <p>
           你可以透過<NuxtLink to="/contact">合作洽詢表單</NuxtLink>，要求查詢、更正或刪除你曾經提供給我的資料。我會在確認是你本人之後處理。
         </p>
       </section>
 
       <section aria-labelledby="privacy-update">
-        <h2 id="privacy-update">四、更新</h2>
-        <p>若蒐集資料的方式有改變，我會更新這個頁面。最後更新：2026 年 11 月 25 日。</p>
+        <h2 id="privacy-update">五、更新</h2>
+        <p>若蒐集資料的方式有改變，我會更新這個頁面。最後更新：2026 年 12 月 1 日。</p>
       </section>
     </main>
   </SketchbookFrame>
@@ -48,13 +70,7 @@
 definePageMeta({ layout: false })
 
 const config = useRuntimeConfig()
-const { resetConsent } = useConsent()
-const changed = ref(false)
-
-function changeChoice() {
-  resetConsent()
-  changed.value = true
-}
+const { canChoose, reopen } = useConsent()
 
 useSeoMeta({
   title: '隱私權說明 | Elio Wei',
