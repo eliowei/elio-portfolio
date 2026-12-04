@@ -5,7 +5,7 @@
 
       <section id="hero" class="note-hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="tape-label">你好，我是 Elio。</p>
+          <div class="tape-lift"><p class="tape-label">你好，我是 Elio。</p></div>
           <h1 id="hero-title">為小型品牌打造<br>好看、好用的<span>網站</span>，<br>也能串接 LINE OA。</h1>
           <p>專注於網站設計與前端開發，<br>從需求討論、設計、開發到上線，<br>用清楚的流程，把想法變成落地的成果。</p>
           <div class="note-actions">
@@ -14,6 +14,7 @@
           </div>
         </div>
         <NuxtImg src="/images/sketchbook/desk.webp" alt="戴圓框眼鏡的 Elio 坐在桌前設計網站" id="hero-illustration" class="hero-art" width="1440" height="810" sizes="100vw lg:740px" fetchpriority="high" />
+        <ClientOnly><LazyHandDrawnScene /></ClientOnly>
       </section>
 
       <section id="services" data-scroll-reveal class="note-services" aria-labelledby="services-title">

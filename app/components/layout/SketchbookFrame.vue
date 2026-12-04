@@ -23,6 +23,8 @@
       <NuxtLink :to="route.path === '/contact' ? '#inquiry-form' : '/contact'" class="ink-button masthead-contact" @click="menuOpen = false"><UIcon name="i-lucide-mail" aria-hidden="true" /> 合作洽詢 ↗</NuxtLink>
     </header>
 
+    <ClientOnly><LazyPaperLight /></ClientOnly>
+
     <slot />
 
     <footer class="sheet note-footer">

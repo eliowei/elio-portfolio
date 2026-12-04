@@ -22,12 +22,17 @@
   --note-yellow: #fffbec;
   --note-tip: #fafbe5;
   --heading: "Klee One", "Noto Serif TC", "Microsoft JhengHei", serif;
+  /* isolation keeps the fibres and the paper light between this background and the content. */
+  position: relative;
+  isolation: isolate;
   background: var(--paper) url('/images/sketchbook/paper.webp') repeat;
   color: var(--ink);
   font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   line-height: 1.55;
   overflow-x: clip;
 }
+/* A pseudo-element, so pages that swap the paper underneath still get the same fibres. */
+.sketchbook::before { content: ''; position: absolute; inset: 0; z-index: -3; pointer-events: none; background: url('/images/sketchbook/paper-fibers.webp') 0 0 / 256px 256px; }
 .sketchbook .sheet { width: min(calc(100% - 3.5rem), 1160px); margin-inline: auto; }
 .sketchbook h1, .sketchbook h2, .sketchbook h3 { font-family: var(--heading); font-weight: 750; line-height: 1.24; }
 .sketchbook h2 { font-size: clamp(1.55rem, 3.1vw, 2.35rem); }
@@ -923,3 +928,7 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
   .notfound-art { min-height: 290px; }
   .notfound-bubble { right: 8%; }
 }
+
+/* Taped and pressed things sit a little above the sheet, lit from the upper left like the rest of the page. */
+.sketchbook .note-hero .tape-lift { filter: drop-shadow(1px 2px .6px #8e6c4866); }
+.sketchbook .note-hero .ink-button { box-shadow: 1px 2px 1px #8e6c4859; }
