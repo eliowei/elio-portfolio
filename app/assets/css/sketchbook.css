@@ -1,5 +1,9 @@
 
 .sketchbook {
+  /* Shared motion of paper objects. The easing overshoots slightly, like a sheet settling. */
+  --hover-ms: 300ms;
+  --press-ms: 130ms;
+  --paper-ease: cubic-bezier(.25, .8, .3, 1.25);
   --ink: #332d28;
   --soft-ink: #5f5148;
   --accent: #9e432c;
@@ -81,8 +85,8 @@
 .service-notes .paper-note { display: grid; justify-items: center; align-content: center; min-height: 125px; padding: .75rem .45rem; text-align: center; }
 .service-notes .paper-note:nth-child(even) { rotate: 1deg; }
 .service-notes .paper-note:nth-child(odd) { rotate: -1deg; }
-.service-notes .paper-note:hover { translate: 0 -4px; border-color: var(--accent); }
-.service-notes .paper-note > .iconify, .process-notes .iconify { width: 34px; height: 34px; margin-bottom: .35rem; }
+.service-notes .paper-note:hover, .service-notes .paper-note:focus-visible { translate: 0 -4px; border-color: var(--accent); }
+.service-notes .paper-note > .pencil-icon, .process-notes .iconify { width: 34px; height: 34px; margin-bottom: .35rem; }
 .paper-note h3 { font-size: clamp(.84rem, 1.7vw, 1.08rem); }
 .paper-note p { font-size: .78rem; color: var(--soft-ink); }
 
@@ -130,7 +134,9 @@
 .note-social a { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .service-notes .paper-note, .work-card { transition: rotate 220ms ease, translate 220ms ease, border-color 220ms ease; }
+  .service-notes .paper-note, .work-card { transition: rotate var(--hover-ms) var(--paper-ease), translate var(--hover-ms) var(--paper-ease), box-shadow var(--hover-ms) ease, border-color var(--hover-ms) ease; }
+  .service-notes .paper-note::before, .work-card::before { transition: rotate var(--hover-ms) var(--paper-ease), scale var(--hover-ms) var(--paper-ease); }
+  .service-notes .paper-note::after { transition: opacity var(--hover-ms) ease; }
   .work-track { scroll-behavior: smooth; }
 }
 @media (max-width: 960px) {
@@ -932,3 +938,34 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
 /* Taped and pressed things sit a little above the sheet, lit from the upper left like the rest of the page. */
 .sketchbook .note-hero .tape-lift { filter: drop-shadow(1px 2px .6px #8e6c4866); }
 .sketchbook .note-hero .ink-button { box-shadow: 1px 2px 1px #8e6c4859; }
+
+/* ── Paper objects: services and works ─────────────────────────────────── */
+/* The icon: printed in ink, traced again in red pencil while hovered or focused. */
+.pencil-icon-ink { opacity: 0; stroke: var(--accent); }
+.pencil-icon-ink path { stroke-dasharray: 1; }
+.paper-note:hover .pencil-icon-ink, .paper-note:focus-visible .pencil-icon-ink { opacity: 1; }
+.paper-note:hover .pencil-icon-base, .paper-note:focus-visible .pencil-icon-base { opacity: .18; }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-note:hover .pencil-icon-ink path, .paper-note:focus-visible .pencil-icon-ink path { animation: pencil-trace 560ms ease-in-out calc(var(--stroke-order) * 110ms) both; }
+  @keyframes pencil-trace { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; } }
+}
+
+/* Paper lift: the lower corners curl away from the page, so their shadows reach furthest. */
+.sketchbook .service-notes .paper-note::after { content: ''; position: absolute; inset: auto 0 0 auto; width: 22px; height: 22px; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(315deg, #fffdf8 0 22%, #b8966f40 40%, #b8966f00 62%); }
+.sketchbook .service-notes .paper-note:hover, .sketchbook .service-notes .paper-note:focus-visible { box-shadow: 1px 3px 0 var(--shadow-brown), 7px 11px 9px -6px #6d503552, -6px 10px 9px -6px #6d503538, inset 0 0 0 2px #fff4e0a6; }
+.sketchbook .service-notes .paper-note:hover::after, .sketchbook .service-notes .paper-note:focus-visible::after { opacity: 1; }
+/* The tape is stuck to both the card and the page: lifting the card pulls it a little taut. */
+.service-notes .paper-note:hover::before, .service-notes .paper-note:focus-visible::before { rotate: -4deg; scale: 1.08 .94; }
+
+/* Polaroid lift: picked up by its top edge, nearly but not perfectly straight. */
+.work-card { transform: translateY(var(--sway-lift, 0px)) rotate(var(--sway, 0deg)); transform-origin: 50% 0; }
+.sketchbook .work-card:hover, .sketchbook .work-card:focus-within { rotate: -1deg; translate: 0 -6px; box-shadow: 2px 5px 0 var(--shadow-brown), 8px 16px 18px -6px #6d503557, inset 0 0 0 2px #fff4e0a6; }
+.work-card:hover::before { rotate: -3deg; scale: 1.06 .95; }
+
+/* Paper press: only the cards that are links. */
+.sketchbook .service-notes .paper-note:active, .sketchbook .work-track:not(.is-dragging) .work-card:active { translate: 0 -1px; box-shadow: 1px 1px 0 var(--shadow-brown), 1px 2px 3px #6d50352e, inset 0 0 0 2px #fff4e0a6; transition-duration: var(--press-ms); }
+
+/* Mouse drag drives the carousel's own scroller; snapping waits until the cards have come to rest. */
+.work-track { user-select: none; }
+.work-track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
+.work-track.is-dragging * { cursor: grabbing; }

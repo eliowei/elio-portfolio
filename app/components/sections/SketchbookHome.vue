@@ -28,7 +28,7 @@
         </svg>
         <div class="service-notes">
           <NuxtLink v-for="service in services" :key="service.id" :data-service-card="service.id" :to="{ path: '/contact', query: { service: service.id } }" class="paper-note">
-            <UIcon :name="service.icon" aria-hidden="true" />
+            <PencilIcon :name="service.icon" />
             <h3>{{ service.title }}</h3>
             <p>{{ service.description }}</p>
           </NuxtLink>

@@ -1,6 +1,6 @@
 <template>
   <div class="work-deck" @pointerenter="hovered = $event.pointerType === 'mouse'" @pointerleave="hovered = false">
-    <div id="project-carousel" ref="carousel" class="work-track" tabindex="0" role="region" aria-label="精選作品輪播" @scroll.passive="updateActive" @pointerdown="resetAfterInput" @wheel.passive="resetAfterInput" @focusin="focused = true" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
+    <div id="project-carousel" ref="carousel" class="work-track" :class="{ 'is-dragging': dragging }" tabindex="0" role="region" aria-label="精選作品輪播" @scroll.passive="onScroll" @pointerdown="onPointerDown" @dragstart.prevent @wheel.passive="resetAfterInput" @focusin="focused = true" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
       <article v-for="({ item, copy }, slot) in slides" :key="copy + item.slug" class="work-card" :class="{ 'is-current': slot === scrollIndex, 'is-returned': !copy && item.slug === returnedSlug }" :aria-hidden="copy ? 'true' : undefined" @click.capture="onWorkClick($event, item)">
         <NuxtLink :to="item.path" class="block" :tabindex="copy ? -1 : undefined">
           <NuxtImg :src="item.cover" :alt="item.card.title + '實作畫面'" width="640" sizes="68vw md:320px" loading="lazy" />
@@ -18,6 +18,7 @@
 
 <script setup>
 import { rememberWorkCover } from '~/utils/work-page-transition'
+import { useCarouselFeel } from '~/composables/useCarouselFeel'
 
 const props = defineProps({ projects: { type: Array, default: () => [] } })
 const carousel = ref(null)
@@ -58,6 +59,22 @@ function schedule() {
 function resetAfterInput() {
   requested = null
   schedule()
+}
+
+const { dragging, press, sway, jumped } = useCarouselFeel(carousel, {
+  grab: () => { requested = null },
+  // Thrown cards keep travelling a little: aim for the card nearest to where the momentum points.
+  release: left => goTo(nearestIndex(left), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'),
+})
+
+function onPointerDown(event) {
+  resetAfterInput()
+  press(event)
+}
+
+function onScroll() {
+  sway()
+  updateActive()
 }
 
 watch(autoplayActive, schedule)
@@ -107,8 +124,15 @@ function goTo(index, behavior = 'auto') {
   if (!slide) return
   const left = slidePosition(track, slide)
   requested = index
+  if (behavior === 'instant') jumped(left)
   if (Math.abs(track.scrollLeft - left) < 2) updateActive()
   else track.scrollTo({ left, behavior })
+}
+
+function nearestIndex(left) {
+  const track = carousel.value
+  const position = index => Math.abs(slidePosition(track, track.children[index]) - left)
+  return Array.from(track.children).reduce((nearest, _, i) => position(i) < position(nearest) ? i : nearest, 0)
 }
 
 function updateActive() {
@@ -117,7 +141,7 @@ function updateActive() {
   const position = index => Math.abs(slidePosition(track, track.children[index]) - track.scrollLeft)
   const index = requested !== null && track.children[requested] && position(requested) < 2
     ? requested
-    : Array.from(track.children).reduce((nearest, _, i) => position(i) < position(nearest) ? i : nearest, 0)
+    : nearestIndex(track.scrollLeft)
   scrollIndex.value = index
   active.value = slides.value[index]?.index ?? 0
   if (index === requested) requested = null
@@ -125,6 +149,7 @@ function updateActive() {
   settleTimer = setTimeout(() => {
     const original = buffer.value + active.value
     if (buffer.value && scrollIndex.value !== original) goTo(original, 'instant')
+    if (dragging.value && !press.held()) dragging.value = false
   }, 150)
 }
 
