@@ -559,6 +559,8 @@ onMounted(() => {
     })
     rebuild()
     resize.observe(notebook)
+    // Frames are swapped with visibility, so a pose never shown yet decodes on first use: on phones that is a blank frame.
+    nextTick(() => traveler.value?.querySelectorAll('img').forEach(img => img.decode().catch(() => {})))
 
     // ── Poking Elio ─────────────────────────────────────────────────────────
     // The layer is decorative and sits behind the content, so clicks are caught on the
