@@ -71,6 +71,7 @@
               <path d="M2 8 Q10 7 20 8 M15 3l6 5-6 5" />
               <path class="process-arrow-ink" pathLength="1" d="M2 8 Q10 7 20 8 M15 3l6 5-6 5" />
             </svg>
+            <span v-else class="process-stamp" aria-hidden="true">LAUNCH</span>
           </li>
         </ol>
       </section>
@@ -90,7 +91,12 @@
         <div class="paper-note about-note">
           <h3 class="tape-label">我的特點</h3>
           <ul>
-            <li v-for="point in strengths" :key="point"><UIcon name="i-lucide-square-check-big" aria-hidden="true" />{{ point }}</li>
+            <li v-for="(point, index) in strengths" :key="point" :style="{ '--check-order': index }">
+              <svg class="check-ink" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5" />
+                <path class="check-mark" pathLength="1" d="m9 11 3 3L22 4" />
+              </svg>{{ point }}
+            </li>
           </ul>
         </div>
         <svg class="scenery pencil-sprig" viewBox="0 0 74 96" aria-hidden="true">
@@ -168,7 +174,7 @@ const steps = [
   { title: '開發實作', description: '功能開發與整合', icon: 'i-lucide-code-xml' },
   { title: '測試上線', description: '測試與正式發布', icon: 'i-lucide-rocket' },
 ]
-const strengths = ['設計與前端開發整合', '重視使用者體驗與細節', '直接溝通，彈性合作']
+const strengths = ['設計與前端開發整合，重視使用者體驗與細節', '能串接 LINE OA 與內容後台，上線後可自行更新', '直接溝通，彈性合作']
 const questions = [
   { q: '網站費用與製作時間怎麼估？', a: '品牌網站依頁面數量、功能、素材與預計上線時間評估，確認範圍後再報價；LINE OA 商家管理平台已有公開方案，可參考該案例頁。' },
   { q: '沒有完整文案或照片可以先討論嗎？', a: '可以。先提供現有資料與想介紹的服務，合作前再確認要補哪些素材。' },

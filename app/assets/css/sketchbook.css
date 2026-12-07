@@ -969,3 +969,21 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
 .work-track { user-select: none; }
 .work-track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
 .work-track.is-dragging * { cursor: grabbing; }
+
+/* Phase 2: Process stamp, About check marks and portrait tilt */
+.process-stamp {
+  position: absolute; right: -8px; bottom: -12px; z-index: 2; padding: 2px 8px; border: 2px solid var(--accent); border-radius: 4px;
+  color: var(--accent); font: italic 700 .75rem/1.2 var(--heading); letter-spacing: .08em; rotate: -8deg; opacity: .8;
+  mix-blend-mode: multiply; pointer-events: none;
+}
+.check-ink { width: 16px; height: 16px; flex: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) {
+  .note-about .polaroid { transition: rotate var(--hover-ms) var(--paper-ease), translate var(--hover-ms) var(--paper-ease), box-shadow var(--hover-ms); }
+  .note-about .polaroid:hover { rotate: -6deg; translate: 0 -4px; box-shadow: 2px 6px 0 var(--shadow-brown), 8px 12px 12px -6px #6d503557; }
+  .note-about .polaroid:active { translate: 0 -2px; transition-duration: var(--press-ms); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-revealing .process-stamp { animation: process-stamp-down 300ms var(--paper-ease) 900ms both; }
+  .is-revealing .check-mark { stroke-dasharray: 1; stroke-dashoffset: 1; animation: elio-arrow-ink 480ms ease-out both; animation-delay: calc(700ms + var(--check-order, 0) * 160ms); }
+  @keyframes process-stamp-down { from { opacity: 0; scale: 1.6; } to { opacity: .8; scale: 1; } }
+}
