@@ -29,7 +29,7 @@ const emit = defineEmits<{ accept: [], reject: [], dismiss: [] }>()
   right: 1.25rem;
   bottom: 1.25rem;
   width: min(23rem, calc(100vw - 2rem));
-  padding: 1rem 1.1rem 1.1rem;
+  padding: 1rem 1rem 1rem;
   background: #fffefc url('/images/sketchbook/paper.webp');
   background-blend-mode: multiply;
   border: 1px solid #a68f78;
@@ -37,18 +37,18 @@ const emit = defineEmits<{ accept: [], reject: [], dismiss: [] }>()
   box-shadow: 2px 3px 0 #8e6c483b, 0 10px 24px #5a3d2a22;
   color: #332d28;
   font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  font-size: .9rem;
+  font-size: .875rem;
   line-height: 1.55;
 }
 .cookie-note-title { margin: 0 0 .25rem; font-weight: 700; font-size: 1rem; }
 .cookie-note-text { margin: 0; color: #5f5148; }
 .cookie-note-text a { color: #9e432c; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
-.cookie-note-actions { display: flex; gap: .6rem; margin-top: .85rem; }
+.cookie-note-actions { display: flex; gap: .5rem; margin-top: .75rem; }
 /* Both choices look equally important: declining is as easy as accepting. */
 .cookie-note-button {
   flex: 1;
   min-height: 44px;
-  padding: .45rem 1rem;
+  padding: .5rem 1rem;
   border: 1px solid #9e432c;
   border-radius: 10% 7% 10% 8% / 22% 28% 19% 25%;
   background: transparent;

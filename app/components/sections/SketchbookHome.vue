@@ -6,7 +6,7 @@
       <section id="hero" class="note-hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <div class="tape-lift"><p class="tape-label">你好，我是 Elio。</p></div>
-          <h1 id="hero-title">為小型品牌打造<br>好看、好用的<span>網站</span>，<br>也能串接 LINE OA。</h1>
+          <h1 id="hero-title">為小型品牌打造<br>好看、好用的<span>網站</span><br>也能串接 LINE OA</h1>
           <p>專注於網站設計與前端開發，<br>從需求討論、設計、開發到上線，<br>用清楚的流程，把想法變成落地的成果。</p>
           <div class="note-actions">
             <NuxtLink to="/contact" class="ink-button">開始討論專案 ↗</NuxtLink>
