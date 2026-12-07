@@ -46,7 +46,7 @@ useHead({
         sameAs: [
           'https://github.com/eliowei',
           'https://www.instagram.com/z220168722/',
-          'https://www.threads.com/@z220168722'
+          'https://www.threads.com/@eliolee0925'
         ],
       }),
     },
