@@ -18,6 +18,7 @@
       :schema="schema"
       :state="state"
       class="inquiry-fields"
+      @input="sent = false"
       @submit="onSubmit"
     >
       <div class="inquiry-pair">
@@ -103,6 +104,7 @@
       <div class="inquiry-submit">
         <p>你提供的資料將用於回覆本次需求與合作聯繫，通常 1–2 個工作天內回覆。詳見<NuxtLink to="/privacy" class="inquiry-privacy-link">隱私權說明</NuxtLink>。</p>
         <div class="inquiry-submit-action">
+          <span v-if="sent" class="inquiry-stamp" aria-hidden="true">已送出</span>
           <UButton type="submit" :loading="loading" trailing-icon="i-lucide-arrow-right" class="ink-button inquiry-submit-button">發送諮詢</UButton>
           <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <path d="m3 11 4-8m5 13 9-7m-5 14 9-2" />
@@ -188,14 +190,17 @@ const budgetOptions = [
 ]
 
 const loading = ref(false)
+const sent = ref(false) // drives the stamp only: the toast stays the announced confirmation
 
 async function onSubmit(
   event: FormSubmitEvent<Schema>
 ) {
   loading.value = true
+  sent.value = false
 
   try {
     await sendMail(event.data)
+    sent.value = true
     trackContactSubmit(state.projectType,state.budget)
 
     useToast().add({
