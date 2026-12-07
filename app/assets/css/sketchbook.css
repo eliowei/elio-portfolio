@@ -971,7 +971,7 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
 .work-track.is-dragging * { cursor: grabbing; }
 
 /* Phase 2: Process stamp, About check marks and portrait tilt */
-.process-stamp {
+.process-stamp, .inquiry-stamp {
   position: absolute; right: -8px; bottom: -12px; z-index: 2; padding: 2px 8px; border: 2px solid var(--accent); border-radius: 4px;
   color: var(--accent); font: italic 700 .75rem/1.2 var(--heading); letter-spacing: .08em; rotate: -8deg; opacity: .8;
   mix-blend-mode: multiply; pointer-events: none;
@@ -986,4 +986,34 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
   .is-revealing .process-stamp { animation: process-stamp-down 300ms var(--paper-ease) 900ms both; }
   .is-revealing .check-mark { stroke-dasharray: 1; stroke-dashoffset: 1; animation: elio-arrow-ink 480ms ease-out both; animation-delay: calc(700ms + var(--check-order, 0) * 160ms); }
   @keyframes process-stamp-down { from { opacity: 0; scale: 1.6; } to { opacity: .8; scale: 1; } }
+}
+.inquiry-stamp { inset: -12px auto auto -12px; }
+/* Phase 3: CTA reaction, mountain reveal, success stamp */
+@media (hover: hover) and (pointer: fine) {
+  .note-contact .arrival-art img { transition: rotate var(--hover-ms) var(--paper-ease), translate var(--hover-ms) var(--paper-ease); }
+  .note-contact:has(.ink-button:hover) .arrival-art img { rotate: -4deg; translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sketchbook .is-revealing > .scenery-mountain { animation: sketchbook-fade-in 560ms ease-out both, mountain-rise 800ms var(--paper-ease) 300ms both; }
+  .inquiry-stamp { animation: process-stamp-down 300ms var(--paper-ease) both; }
+  @keyframes mountain-rise { from { clip-path: inset(100% 0 0 0); translate: 0 8px; } to { clip-path: inset(0); translate: 0 0; } }
+}
+
+/* Toast: a paper note taped to the page. Literal colours, because the toaster sits outside .sketchbook and misses its variables. */
+.sketch-toast.sketch-toast {
+  overflow: visible; padding: 16px 20px; border: 1px solid #a7896a9c; border-radius: 6px; rotate: -1deg;
+  background: #fff6e7 url('/images/sketchbook/paper.webp') center / 420px auto; background-blend-mode: multiply;
+  box-shadow: 2px 4px 0 #8e6c483b, 8px 12px 16px -6px #6d503557, inset 0 0 0 2px #fff4e0a6; ring: none;
+}
+.sketch-toast.sketch-toast::before {
+  content: ""; position: absolute; top: -8px; left: 24px; width: 44px; height: 14px; rotate: -4deg;
+  background: #e9bc7cbd; box-shadow: 1px 2px 0 #aa805a4d; clip-path: polygon(0 8%, 5% 0, 12% 12%, 100% 0, 96% 55%, 100% 100%, 10% 90%, 4% 100%, 0 70%);
+}
+.sketch-toast [data-slot="title"] { color: #9e432c; font: 700 1rem/1.4 "Klee One", "Noto Serif TC", "Songti TC", Georgia, serif; }
+.sketch-toast [data-slot="description"] { color: #5f5148; font-size: .875rem; }
+.sketch-toast [data-slot="progress"] { display: none; }
+.sketch-toast [data-slot="close"] { color: #5f5148; }
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-toast.sketch-toast[data-state="open"] { animation: toast-settle 400ms cubic-bezier(.25, .8, .3, 1.25) both; }
+  @keyframes toast-settle { from { opacity: 0; translate: 0 16px; rotate: 3deg; } to { opacity: 1; translate: 0 0; rotate: -1deg; } }
 }
