@@ -142,6 +142,7 @@ defineProps({ projects: { type: Array, default: () => [] } })
 
 const notebook = ref(null)
 let revealObserver
+let portraitObserver
 
 onMounted(() => {
   if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -163,10 +164,27 @@ onMounted(() => {
     section.classList.add('is-awaiting-reveal')
     revealObserver.observe(section)
   }
+
+  // Graphite Reveal on the About portrait. Hidden up front so it never flashes before the strokes start;
+  // a portrait already on screen at load is left alone.
+  const portrait = notebook.value.querySelector('.note-about .polaroid img')
+  if (portrait && portrait.getBoundingClientRect().top >= window.innerHeight) {
+    portrait.style.visibility = 'hidden'
+    portraitObserver = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      setTimeout(async () => {
+        try { await graphiteReveal(portrait) }
+        catch { portrait.style.visibility = '' } // whatever fails, the portrait must never stay hidden
+      }, 500)
+    }, { threshold: .6 })
+    portraitObserver.observe(portrait)
+  }
 })
 
 onBeforeUnmount(() => {
   revealObserver?.disconnect()
+  portraitObserver?.disconnect()
 })
 const steps = [
   { title: '需求討論', description: '了解目標與需求', icon: 'i-lucide-messages-square' },
