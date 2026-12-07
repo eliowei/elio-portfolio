@@ -10,7 +10,10 @@
 - 服務卡標題加上 `text-wrap: balance`，避免 375px 寬時出現單字孤行。
 - 例外保留：Hero 與案例頁標題的 `clamp()`（最大值改為 48px）、1–2px 的邊框與陰影、定位用的數值、`line-height`、`letter-spacing`。
 - 未處理：舊範本（`project/`、`product/`、`sections/` 下的舊元件）與 `layouts/default.vue`；主站四個頁面都不使用它們。
-- 尚未處理：圓角仍有 4 個、寬高有 30 個奇數 px（多半是對齊插圖或斷點，如 681px）。
+- 寬高（2026-12-07 補）：奇數的 124／136／116／116／64px 已改為偶數（服務卡高、手機選單寬、手機山寬、表單文字框高、案例標籤圖示寬）。
+- 刻意保留：`top/left/right/bottom/inset` 的小數與負值（約 50 處，是裝飾插圖貼在紙張邊緣的定位微調，依規範屬例外，改了插圖會位移）；`min-width: 681px` 斷點（和 `max-width: 680px` 成對）。
+- 未處理：`ThemeToggle.vue` 的 5px 圓角與 15px 圖示，它只被舊版 `AppHeader` 使用，主站不經過。
+- 舊範本尚未刪除：`sections/` 的 `HeroSection`、`AboutSection`、`ContactSection`、`ServiceDetails`，`project/` 與 `product/` 的各 Template 及其子元件，`layouts/default.vue`、`AppHeader`、`AppFooter`、`ThemeToggle`，目前沒有任何頁面引用（`/demo/mao-ri` 用 `maori` 版型，其餘頁面都 `layout: false`）。刪除前需要你確認。
 
 腳本可重複執行：`python scripts/snap-scale.py`（乾跑）、加 `--write` 才會寫入。
 

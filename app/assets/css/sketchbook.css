@@ -82,7 +82,7 @@
 .service-notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 2.3vw, 1.5rem); margin-left: 8%; }
 .paper-note { position: relative; background: var(--card-warm) url('/images/sketchbook/paper.webp'); border: 1px solid var(--rule); border-radius: 2% 3% 3% 2% / 4% 3% 5% 2%; box-shadow: 2px 3px 0 var(--shadow-brown); }
 .paper-note::before, .polaroid::before, .work-card::before { content: ""; position: absolute; z-index: 2; pointer-events: none; width: 36px; height: 12px; top: -6px; right: 12px; transform: rotate(13deg); background: #e9bc7cbd; clip-path: polygon(0 8%,100% 0,95% 100%,0 89%,7% 51%); }
-.service-notes .paper-note { display: grid; justify-items: center; align-content: center; min-height: 125px; padding: .75rem .5rem; text-align: center; }
+.service-notes .paper-note { display: grid; justify-items: center; align-content: center; min-height: 124px; padding: .75rem .5rem; text-align: center; }
 .service-notes .paper-note:nth-child(even) { rotate: 1deg; }
 .service-notes .paper-note:nth-child(odd) { rotate: -1deg; }
 .service-notes .paper-note:hover, .service-notes .paper-note:focus-visible { translate: 0 -4px; border-color: var(--accent); }
@@ -144,7 +144,7 @@
   .masthead-links, .note-footer nav { display: none; }
   .mobile-menu { display: block; position: relative; margin-left: auto; }
   .mobile-menu summary { cursor: pointer; padding: .5rem; list-style: none; }
-  .mobile-menu nav { z-index: 6; position: absolute; right: 0; top: calc(100% + .4rem); display: grid; width: max-content; min-width: 135px; background: var(--paper); border: 1px solid var(--rule); }
+  .mobile-menu nav { z-index: 6; position: absolute; right: 0; top: calc(100% + .4rem); display: grid; width: max-content; min-width: 136px; background: var(--paper); border: 1px solid var(--rule); }
   .mobile-menu nav a { padding: .5rem .75rem; }
   .note-process { grid-template-columns: minmax(0,1fr); }
   .note-about { grid-template-columns: minmax(0,1fr) minmax(0,.66fr); }
@@ -242,7 +242,7 @@
 .sketchbook .grass-works { right: 3%; translate: 0 0; rotate: 10deg; }
 .sketchbook .scenery-mountain { width: clamp(95px, 21vw, 230px); height: auto; right: -8%; bottom: .1rem; }
 @media (min-width: 681px) and (max-width: 980px) {
-  .sketchbook .scenery-mountain { width: 115px; right: 0; bottom: -.5rem; }
+  .sketchbook .scenery-mountain { width: 116px; right: 0; bottom: -.5rem; }
   .sketchbook .note-contact { padding-bottom: 2.5rem; }
 }
 @media (max-width: 680px) {
@@ -484,7 +484,7 @@
   min-height: 44px; padding: .75rem .75rem; border: 1px solid var(--field-line); border-radius: .5rem;
   background: #fffaf071; color: var(--ink); box-shadow: 1px 2px 0 #8e6c481a;
 }
-.sketchbook .inquiry-fields textarea.inquiry-control { min-height: 115px; }
+.sketchbook .inquiry-fields textarea.inquiry-control { min-height: 116px; }
 .sketchbook .inquiry-fields .inquiry-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sketchbook .inquiry-fields .inquiry-control::placeholder, .sketchbook .inquiry-fields .inquiry-placeholder { color: #78695b; }
 .inquiry-select-options {

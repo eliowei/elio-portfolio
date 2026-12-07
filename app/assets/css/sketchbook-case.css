@@ -173,7 +173,7 @@ html:has(.case-lightbox[open]) { overflow: hidden; }
 
 .case-highlight-list article { margin-block-start: 1.25rem; padding-block-start: 2rem; }
 .case-highlight-list article::before { display: none; }
-.case-highlight-art { position: absolute; top: -1.85rem; left: 50%; translate: -50% 0; width: 65px; stroke: #674e38; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(1px 2px 0 #77573828); }
+.case-highlight-art { position: absolute; top: -1.85rem; left: 50%; translate: -50% 0; width: 64px; stroke: #674e38; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(1px 2px 0 #77573828); }
 .case-result-rays { width: 30px; top: -.6rem; left: -1.15rem; stroke: var(--sun); stroke-width: 2.8; stroke-linecap: round; rotate: -65deg; }
 @media (min-width: 681px) {
   .case-process { grid-template-columns: minmax(0, .67fr) minmax(0, 1.33fr); gap: clamp(1rem, 2.2vw, 2rem); align-items: center; padding-block: clamp(1.5rem, 3vw, 2.5rem); }
