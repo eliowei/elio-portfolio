@@ -72,13 +72,15 @@ const STEAM = { x: 300, y: 456, w: 106, h: 135 }
 const DURATION = { coffee: 4200, blink: 170 }
 
 const away = ref(false)
+// The empty-chair picture, decoded: until then the hole it fills must not be cut, or the desk shows paper.
+const awayReady = ref(false)
 const src = ref('')
 const playing = reactive({})
 const holes = computed(() => [
   CUT.none,
   src.value ? CUT.lamp + CUT.rays + CUT.plant : '',
   src.value && playing.coffee ? CUT.steam : '',
-  away.value ? ELIO.cut : '',
+  away.value && awayReady.value ? ELIO.cut : '',
 ].join(''))
 
 const percent = ([x0, y0, x1, y1]) => ({ left: `${x0 / 14.4}%`, top: `${y0 / 8.1}%`, width: `${(x1 - x0) / 14.4}%`, height: `${(y1 - y0) / 8.1}%` })
@@ -340,7 +342,9 @@ onMounted(() => {
   if (moving.value) {
     idleBlink()
     boilLines()
-    new Image().src = ELIO.src
+    const chair = new Image()
+    chair.src = ELIO.src
+    chair.decode().then(() => { awayReady.value = true }, () => {})
     // One wisp once the page has settled, so the cup reads as warm.
     timers.welcome = setTimeout(waft, 1400)
   }

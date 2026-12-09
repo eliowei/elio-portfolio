@@ -1,3 +1,4 @@
+import { fontsUrl, fontWaitScript, fontWaitStyle } from './app/utils/fontWait'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -20,6 +21,9 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'zh-Hant'
       },
+      style: [{ innerHTML: fontWaitStyle, tagPriority: 'critical' }],
+      noscript: [{ innerHTML: `<link rel="stylesheet" href="${fontsUrl}">` }],
+      script: [{ innerHTML: fontWaitScript, tagPriority: 'critical' }],
       link: [
         {
           rel: 'icon',
@@ -67,7 +71,11 @@ export default defineNuxtConfig({
       {
         name: 'Inter',
         provider: 'google'
-      }
+      },
+      // Large CJK families load from Google without blocking the first paint (see app/utils/fontWait.ts).
+      { name: 'Noto Sans TC', provider: 'none' },
+      { name: 'Noto Serif TC', provider: 'none' },
+      { name: 'Klee One', provider: 'none' }
     ]
   },
   routeRules: {

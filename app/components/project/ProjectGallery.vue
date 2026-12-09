@@ -27,6 +27,7 @@
 
     <NuxtImg
       :src="currentImage"
+      :alt="gallery[currentImageIndex]?.title ?? '作品圖片'"
       format="webp"
       class="max-h-[85vh] max-w-[90vw] object-contain"
     />

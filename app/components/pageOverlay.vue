@@ -13,7 +13,7 @@
         <img
           v-if="transitionTitle === 'ELIO WEI'"
           src="/images/logo.png"
-          alt="Logo"
+          alt="Elio Wei"
           class="min-[600px]:w-100 w-50 invert"
         />
         <h2

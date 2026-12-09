@@ -47,7 +47,7 @@
           <li>Vercel：網站主機。</li>
           <li>Google Tag Manager、Google Analytics 4：流量分析。</li>
           <li>EmailJS：寄送洽詢表單的內容。</li>
-          <li>Google Fonts：部分展示頁面（/demo）會向 Google 的伺服器請求字型檔。</li>
+          <li>Google Fonts：顯示中文字型時會向 Google 的伺服器請求字型檔。</li>
         </ul>
       </section>
 
