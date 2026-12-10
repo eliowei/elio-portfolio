@@ -112,7 +112,7 @@
         </div>
       </div>
     </UForm>
-    <NuxtImg src="/images/sketchbook/pose-run.webp" alt="" width="232" height="320" loading="lazy" class="inquiry-runner" />
+    <NuxtImg src="/images/sketchbook/pose-run.webp" alt="奔跑中的 Elio 手繪人物" aria-hidden="true" width="232" height="320" loading="lazy" class="inquiry-runner" />
     <svg class="inquiry-trail" viewBox="0 0 800 75" preserveAspectRatio="none" fill="none" aria-hidden="true">
       <path d="M5 67C112 66 154 18 258 28s140 48 235 28S620 5 790 12" />
     </svg>

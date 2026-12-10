@@ -4,7 +4,7 @@
     <a href="#main" class="sr-only focus:not-sr-only">跳到主要內容</a>
     <header class="sheet masthead" :class="{ 'is-floating': scrolled, 'is-tucked': hideHeader && !menuOpen }">
       <NuxtLink :to="homeLink('#page-top')" class="masthead-brand" aria-label="Elio Wei 首頁" @click="menuOpen = false">
-        <img src="/images/sketchbook/elio-navbar-wordmark.svg" alt="" width="237" height="64" class="masthead-wordmark">
+        <img src="/images/sketchbook/elio-navbar-wordmark.svg" alt="Elio Wei 手寫字標" aria-hidden="true" width="237" height="64" class="masthead-wordmark">
         <small>網站設計與前端開發</small>
       </NuxtLink>
       <nav class="masthead-links" aria-label="主要導覽">

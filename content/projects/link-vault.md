@@ -16,6 +16,7 @@ year: 2026
 order: 05
 
 description: "把網址傳給 LINE Bot，由 AI 產生摘要、分類與標籤，存進自己的 Notion，之後可以在網站上搜尋與瀏覽。"
+seoDescription: "拾鏈 LINK VAULT 是 AI 網址收藏與知識整理工具：把網址傳給 LINE Bot，由 AI 產生繁體中文摘要、分類與標籤，存進自己的 Notion，之後可在聊天室查詢，或到網站搜尋、依分類瀏覽與補充筆記。這是自行部署的個人專案，涵蓋產品規劃、LINE Bot 設計、網站開發、權限防護與自動化測試。"
 
 highlights:
   - LINE Bot 收藏

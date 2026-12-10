@@ -14,8 +14,8 @@
       <svg class="contact-scenery inquiry-process-grass" viewBox="0 0 88 42" aria-hidden="true">
         <path d="M35 39C27 27 17 24 5 29c10 0 17 4 25 10m11-2c-2-11 2-23 10-31-1 12-5 25-8 33m7-1c5-8 15-14 29-14-9 3-17 9-23 15" />
       </svg>
-      <img src="/images/sketchbook/inquiry-mountain-left.webp" alt="" width="380" height="87" loading="lazy" class="inquiry-mountain inquiry-mountain-left">
-      <img src="/images/sketchbook/inquiry-mountain-right.webp" alt="" width="560" height="212" loading="lazy" class="inquiry-mountain">
+      <img src="/images/sketchbook/inquiry-mountain-left.webp" alt="手繪遠山插圖" aria-hidden="true" width="380" height="87" loading="lazy" class="inquiry-mountain inquiry-mountain-left">
+      <img src="/images/sketchbook/inquiry-mountain-right.webp" alt="手繪山景插圖" aria-hidden="true" width="560" height="212" loading="lazy" class="inquiry-mountain">
     </div>
   </section>
 </template>

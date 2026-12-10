@@ -26,11 +26,13 @@ if (!project.value) {
   })
 }
 
+const seoDescription = project.value.seoDescription ?? project.value.description
+
 useSeoMeta({
   title: () => `${project.value?.title ?? ''} | Elio Wei`,
-  description: () => project.value?.description,
+  description: seoDescription,
   ogTitle: () => project.value?.title,
-  ogDescription: () => project.value?.description,
+  ogDescription: seoDescription,
   ogUrl: () => `${config.public.siteUrl}/projects/${route.params.slug}`,
   ogType: 'article',
   ogSiteName: 'Elio Wei',
@@ -40,7 +42,7 @@ useSeoMeta({
   ogImageHeight: null,
   twitterCard: 'summary_large_image',
   twitterTitle: () => project.value?.title,
-  twitterDescription: () => project.value?.description,
+  twitterDescription: seoDescription,
   twitterImage: () => `${config.public.siteUrl}${project.value?.cover}`
 })
 useHead({
@@ -57,7 +59,7 @@ useHead({
         '@context': 'https://schema.org',
         '@type': 'CreativeWork',
         name: project.value?.title,
-        description: project.value?.description,
+        description: seoDescription,
         url: `${config.public.siteUrl}/projects/${route.params.slug}`,
         image: `${config.public.siteUrl}${project.value?.cover}`,
         author: {

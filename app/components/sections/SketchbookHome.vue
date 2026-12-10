@@ -117,7 +117,7 @@
 
       <section id="contact" data-scroll-reveal class="note-contact" aria-labelledby="contact-title">
         <figure id="journey-destination" class="arrival-art">
-          <img src="/images/sketchbook/pose-pencil.webp" alt="" width="172" height="320" loading="lazy" decoding="async">
+          <img src="/images/sketchbook/pose-pencil.webp" alt="抱著鉛筆的 Elio 手繪人物" aria-hidden="true" width="172" height="320" loading="lazy" decoding="async">
         </figure>
         <div>
           <p class="note-index"><span>05</span> Let’s Create</p>
@@ -128,7 +128,7 @@
         <svg class="scenery pencil-cloud" viewBox="0 0 78 32" fill="none" aria-hidden="true">
           <path d="M4 25q5-10 16-8 3-10 14-8 7-9 17-4 6 3 6 9 13-3 17 7-27 4-69 4" />
         </svg>
-        <img src="/images/sketchbook/inquiry-mountain-right.webp" alt="" width="560" height="212" loading="lazy" decoding="async" class="scenery scenery-mountain">
+        <img src="/images/sketchbook/inquiry-mountain-right.webp" alt="手繪山景插圖" aria-hidden="true" width="560" height="212" loading="lazy" decoding="async" class="scenery scenery-mountain">
       </section>
     </main>
 

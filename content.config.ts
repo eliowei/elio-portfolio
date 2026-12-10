@@ -21,6 +21,8 @@ export default defineContentConfig({
       ]).default('project'),
 
       description: z.string(),
+      // Longer text for search engines only; the page itself shows description.
+      seoDescription: z.string().optional(),
       highlights: z.array(z.string()),
 
       order: z.number(),

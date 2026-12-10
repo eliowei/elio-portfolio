@@ -74,7 +74,7 @@ const { canChoose, reopen } = useConsent()
 
 useSeoMeta({
   title: '隱私權說明 | Elio Wei',
-  description: '說明本網站蒐集哪些資料、用在哪裡，以及你可以如何控制分析 Cookie 與洽詢資料。',
+  description: 'Elio Wei 網站的隱私權說明：列出合作洽詢表單蒐集的姓名、電子郵件與訊息內容如何使用，Google Tag Manager 與 Google Analytics 4 分析工具及 Cookie 的載入方式，Vercel、EmailJS、Google Fonts 等第三方服務，以及你如何控制分析 Cookie，並要求查詢、更正或刪除資料。',
   ogTitle: '隱私權說明 | Elio Wei',
   ogUrl: `${config.public.siteUrl}/privacy`,
   ogType: 'website',

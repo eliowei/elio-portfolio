@@ -30,7 +30,7 @@
             <NuxtImg :src="project.cover" :alt="project.title.trim() + '的專案畫面'" sizes="100vw lg:640px" width="960" fetchpriority="high" />
           </div>
           <span class="case-cover-elio case-cover-elio--press" aria-hidden="true">
-            <img src="/images/sketchbook/pose-tape-press.webp" width="340" height="379" alt="">
+            <img src="/images/sketchbook/pose-tape-press.webp" width="340" height="379" alt="貼膠帶的 Elio 手繪人物" aria-hidden="true">
             <svg v-if="workArrival" class="case-tape-strokes" viewBox="0 0 36 28" fill="none">
               <path pathLength="1" d="m5 17 10 2" />
               <path pathLength="1" d="m12 5 7 7" />
@@ -49,7 +49,7 @@
         <div class="case-overview-art">
           <div class="case-overview-landscape" aria-hidden="true">
             <svg class="case-overview-cloud" viewBox="0 0 80 36" fill="none" aria-hidden="true"><path d="M4 29q5-10 17-8 3-9 13-8 6-10 17-5 6 3 7 9 13-2 18 8-26 6-72 4Z" /></svg>
-            <img class="case-ridge" src="/images/sketchbook/result-ridge.webp" alt="" width="360" height="65" loading="lazy">
+            <img class="case-ridge" src="/images/sketchbook/result-ridge.webp" alt="手繪山稜線插圖" aria-hidden="true" width="360" height="65" loading="lazy">
           </div>
           <aside class="paper-note case-scope">
             <h3 class="tape-label">{{ project.type === 'product' ? '導入範圍' : '製作範圍' }}</h3>
@@ -59,7 +59,7 @@
               </li>
             </ul>
           </aside>
-          <img class="case-overview-desk" src="/images/sketchbook/case-overview-desk.webp" width="480" height="209" alt="" loading="lazy" decoding="async">
+          <img class="case-overview-desk" src="/images/sketchbook/case-overview-desk.webp" width="480" height="209" alt="手繪書桌插圖" aria-hidden="true" loading="lazy" decoding="async">
         </div>
       </section>
 
@@ -129,7 +129,7 @@
             <img
               v-if="step.illustration"
               :src="'/images/sketchbook/process/' + step.illustration + '.webp'"
-              alt=""
+              :alt="step.title + '手繪插圖'" aria-hidden="true"
               width="288"
               height="168"
               loading="lazy"
@@ -160,12 +160,12 @@
           <h2 id="case-result-title">實際成果展示</h2>
           <p v-if="project.caseStudy?.result">{{ project.caseStudy.result }}</p>
         </div>
-        <img class="case-decoration case-result-grass-start" src="/images/sketchbook/result-grass.webp" width="200" height="155" alt="" loading="lazy">
+        <img class="case-decoration case-result-grass-start" src="/images/sketchbook/result-grass.webp" width="200" height="155" alt="手繪草叢插圖" aria-hidden="true" loading="lazy">
         <div class="case-result-display">
           <svg class="case-decoration case-result-rays" viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M8 16 3 7m12 9 4-13m2 21 13-8" /></svg>
           <div class="case-device-scene" :class="{ 'case-device-scene--paired': resultPreviews.length > 1 }">
-            <img class="case-decoration case-result-ridge" src="/images/sketchbook/result-ridge.webp" width="360" height="65" alt="" loading="lazy">
-            <img class="case-decoration case-result-grass" src="/images/sketchbook/result-grass.webp" width="200" height="155" alt="" loading="lazy">
+            <img class="case-decoration case-result-ridge" src="/images/sketchbook/result-ridge.webp" width="360" height="65" alt="手繪山稜線插圖" aria-hidden="true" loading="lazy">
+            <img class="case-decoration case-result-grass" src="/images/sketchbook/result-grass.webp" width="200" height="155" alt="手繪草叢插圖" aria-hidden="true" loading="lazy">
             <button v-for="preview in resultPreviews" :key="preview.image" type="button"
               class="case-device" :class="'case-device--' + preview.device"
               :aria-label="'放大 ' + preview.title" @click="openImage(preview.index)">
@@ -231,7 +231,7 @@
           <path d="M7 89Q43 55 65 10M30 65Q10 62 7 43q20 3 23 22Zm10-12q4-22 31-26-7 19-31 26Zm8-13Q28 33 29 14q17 5 19 26Zm8-7Q55 14 73 4q1 21-17 29Z" />
           <path class="case-leaf-veins" d="m13 48 13 13m18-12 19-16M33 21l12 15m15-8L69 9" />
         </svg>
-        <NuxtImg src="/images/sketchbook/desk.webp" alt="" width="480" height="270" sizes="200px" loading="lazy" />
+        <NuxtImg src="/images/sketchbook/desk.webp" alt="Elio 坐在桌前的手繪插圖" aria-hidden="true" width="480" height="270" sizes="200px" loading="lazy" />
         <div>
           <h2 id="case-invitation-title">{{ offer?.title ?? '也想打造屬於你的網站嗎？' }}</h2>
           <p>{{ offer?.description ?? '告訴我你的想法、網站用途和預計時間，我們可以一起確認怎麼開始。' }}</p>

@@ -19,9 +19,9 @@ const config = useRuntimeConfig()
 
 useSeoMeta({
   title: '網站建置與整合洽詢 | Elio Wei',
-  description: '提供品牌形象網站與一頁式網站／活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。歡迎提供網站用途、參考網站與預計時程。',
+  description: '向 Elio Wei 洽詢品牌形象網站、一頁式網站與活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。填寫表單時歡迎提供網站用途、參考網站、預算區間與預計時程，我會先確認內容，再和你討論服務範圍、合作方式及下一步，讓想法整理成清楚好用的網站。',
   ogTitle: '網站建置與整合洽詢 | Elio Wei',
-  ogDescription: '提供品牌形象網站與一頁式網站／活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。歡迎提供網站用途、參考網站與預計時程。',
+  ogDescription: '向 Elio Wei 洽詢品牌形象網站、一頁式網站與活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。填寫表單時歡迎提供網站用途、參考網站、預算區間與預計時程，我會先確認內容，再和你討論服務範圍、合作方式及下一步，讓想法整理成清楚好用的網站。',
   ogUrl: `${config.public.siteUrl}/contact`,
   ogType: 'website',
   ogImage: `${config.public.siteUrl}/images/og-image-v2.jpg`
@@ -42,7 +42,7 @@ useHead({
         '@type': 'ContactPage',
         name: '網站建置與整合洽詢 | Elio Wei',
         url: `${config.public.siteUrl}/contact`,
-        description: '提供品牌形象網站與一頁式網站／活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。歡迎提供網站用途、參考網站與預計時程。',
+        description: '向 Elio Wei 洽詢品牌形象網站、一頁式網站與活動頁建置，LINE OA／LINE Bot 整合與客製化功能依需求評估。填寫表單時歡迎提供網站用途、參考網站、預算區間與預計時程，我會先確認內容，再和你討論服務範圍、合作方式及下一步，讓想法整理成清楚好用的網站。',
         inLanguage: 'zh-Hant',
         isPartOf: {
           '@type': 'WebSite',
