@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>阿剪 — 插畫家個人作品集（示範）</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;900&family=Noto+Serif+TC:wght@900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e9dfc8; --white: #faf6ea; --ink: #1b1713; --red: #d9391f; --blue: #1f3fa6; --yellow: #f2bd1d; --pink: #ee9fa8; --green: #2c6b4f;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font: 500 16px "Noto Sans TC", sans-serif; overflow-x: clip; }
+  html { scroll-behavior: smooth; }
+  .hero { min-height: 100svh; display: grid; place-items: center; overflow: clip; }
+  body::after { content: ""; position: fixed; inset: 0; background: var(--grain); opacity: .28; mix-blend-mode: multiply; pointer-events: none; z-index: 99; }
+
+  /* 舞台：座標全部用 cqw，整張拼貼等比縮放 */
+  .stage { position: relative; container-type: inline-size; width: min(100vw, 177.7svh); aspect-ratio: 16 / 9; }
+  .p { position: absolute; left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1cqw); width: calc(var(--w) * 1cqw); rotate: var(--r, 0deg); z-index: var(--z, 1); }
+  .p > * { display: block; width: 100%; }
+  .p img { filter: drop-shadow(.35cqw .55cqw .25cqw rgb(30 20 10 / .35)); pointer-events: none; }
+  .drag { cursor: grab; touch-action: none; }
+  .drag:active { cursor: grabbing; }
+  .shadow { filter: drop-shadow(.35cqw .55cqw .25cqw rgb(30 20 10 / .3)); }
+  .sheet { height: calc(var(--h) * 1cqw); background: var(--c); }
+  .dots { height: calc(var(--w) * 1cqw); border-radius: 50%; background: radial-gradient(var(--c) 36%, transparent 40%) 0 0 / 1cqw 1cqw; }
+  .news { height: calc(var(--h) * 1cqw); overflow: hidden; background: var(--white); padding: 1cqw; columns: 3; column-gap: .8cqw; column-rule: 1px solid #0004; font: 900 .62cqw/1.7 "Noto Serif TC", serif; color: #1b1713aa; text-align: justify; }
+  .tape { height: 2.2cqw; background: rgb(233 213 150 / .8); }
+
+  .brand { font: 900 1.9cqw "Noto Serif TC", serif; background: var(--ink); color: var(--white); padding: .5cqw 1.2cqw; }
+  .menu { display: flex; gap: .7cqw; }
+  .menu a { background: var(--white); padding: .35cqw 1.1cqw; font-weight: 900; font-size: 1.2cqw; color: inherit; text-decoration: none; box-shadow: .25cqw .3cqw 0 #0003; }
+  .menu a:nth-child(2) { background: var(--yellow); rotate: 3deg; }
+  .menu a:nth-child(1) { rotate: -3deg; }
+  .menu a:nth-child(4) { rotate: 2deg; }
+
+  /* 勒索信字體：每個字一張紙片 */
+  h1 { font-size: 5cqw; line-height: 1; }
+  .line { display: flex; align-items: center; margin-bottom: .16em; }
+  .ch { display: inline-block; padding: .1em .06em; margin: 0 -.015em; box-shadow: .05em .07em 0 #0004; font-weight: 900; }
+
+  .lead { background: var(--white); padding: 1cqw 1.4cqw; font-size: 1.35cqw; line-height: 1.8; box-shadow: .3cqw .4cqw 0 #0003; }
+  .cta { background: var(--red); color: var(--white); font: 900 1.7cqw "Noto Sans TC", sans-serif; text-align: center; padding: 1.2cqw; text-decoration: none; clip-path: polygon(1% 8%, 98% 0, 100% 88%, 3% 100%); }
+  .cta:hover { background: var(--ink); }
+  a:focus-visible, button:focus-visible { outline: .3cqw solid var(--blue); outline-offset: .2cqw; }
+
+  .stamp { aspect-ratio: 1; display: grid !important; place-items: center; text-align: center; border-radius: 50%; border: .35cqw double var(--red); color: var(--red); font: 900 1.25cqw/1.4 "Noto Serif TC", serif; mix-blend-mode: multiply; }
+  /* 小海報：作品縮圖，首屏與作品區共用 */
+  .print { position: relative; aspect-ratio: 3 / 4; background: var(--c); border: .5cqw solid var(--white); }
+  .print img { position: absolute; inset: 0; margin: auto; width: auto; max-width: 82%; max-height: 82%; }
+  .st { box-shadow: .35cqw .55cqw .6cqw rgb(30 20 10 / .35); }
+
+  /* ---------- 首屏以下 ---------- */
+  .sec { position: relative; padding: clamp(64px, 9vw, 128px) max(20px, calc(50% - 560px)); background: var(--c, var(--paper)); }
+  .rip { margin-top: -14px; padding-top: clamp(78px, 9vw, 142px); }
+  h2 { display: flex; flex-wrap: wrap; font-size: clamp(34px, 5vw, 60px); line-height: 1; margin-bottom: 20px; }
+  .intro { display: inline-block; background: var(--white); color: var(--ink); padding: 8px 16px; rotate: -1deg; box-shadow: 3px 4px 0 #0003; margin-bottom: 56px; line-height: 1.7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 44px 32px; list-style: none; }
+  .card { position: relative; background: var(--white); color: var(--ink); padding: 14px 14px 20px; rotate: var(--r, -1deg); box-shadow: 6px 9px 14px rgb(30 20 10 / .3); }
+  .card::before { content: ""; position: absolute; width: 96px; height: 28px; top: -14px; left: calc(50% - 48px); rotate: -4deg; background: rgb(233 213 150 / .85); }
+  .card:nth-child(even) { --r: 1.8deg; }
+  .card h3 { font: 900 24px/1.4 "Noto Serif TC", serif; margin: 14px 0 6px; }
+  .card p { line-height: 1.8; font-size: 15px; }
+  .art { height: 230px; display: grid; place-items: center; overflow: hidden; background: var(--bg); }
+  .art img { max-width: 80%; max-height: 90%; filter: drop-shadow(4px 7px 3px rgb(30 20 10 / .35)); transition: rotate .2s steps(3), scale .2s steps(3); }
+  .card:hover img { rotate: -7deg; scale: 1.08; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 900; border: 2px solid var(--red); color: var(--red); padding: 0 8px; rotate: -3deg; margin-top: 12px; }
+  .num { font: 64px/1 Anton, sans-serif; color: var(--red); }
+  .brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 40px; align-items: start; }
+  .picks { display: flex; flex-wrap: wrap; gap: 14px; border: 0; }
+  .picks legend { font-weight: 900; margin-bottom: 18px; }
+  .picks label { cursor: pointer; background: var(--white); color: var(--ink); padding: 10px 18px; font-weight: 900; box-shadow: 3px 4px 0 #0004; rotate: -2deg; }
+  .picks label:nth-of-type(even) { rotate: 2deg; }
+  .picks label:has(:checked) { background: var(--yellow); }
+  .picks input { margin-right: 8px; accent-color: var(--ink); }
+  .letter output { display: block; white-space: pre-line; line-height: 2; min-height: 11em; margin: 8px 6px 18px; }
+  .letter button { font: 900 17px "Noto Sans TC", sans-serif; border: 0; width: 100%; padding: 14px; background: var(--red); color: var(--white); cursor: pointer; }
+  /* 紙堆抽換：6 張歪歪疊著，最上面那張抽走後塞回最底下 */
+  .deck { padding: 70px 0 20px; }
+  .rot { display: grid; width: min(300px, 76vw); margin: 0 auto; list-style: none; perspective: 1000px; isolation: isolate; }
+  .rot .card { grid-area: 1 / 1; rotate: none; z-index: calc(6 - var(--d)); transform: translate(calc(var(--d) * var(--dx) * 1px), calc(var(--d) * -11px)) rotate(var(--t)) scale(calc(1 - var(--d) * .025)); filter: brightness(calc(1 - var(--d) * .07)); transition: transform .45s steps(5), filter .45s steps(5); }
+  .rot .card.front { --t: -1deg !important; }
+  .nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 8px; }
+  .nav button { border: 0; background: var(--white); color: var(--ink); font: 900 18px "Noto Sans TC", sans-serif; min-width: 44px; height: 44px; cursor: pointer; box-shadow: 3px 4px 0 #0004; }
+  .nav .dot { min-width: 18px; height: 18px; margin: 0 2px; }
+  .nav .dot[aria-current="true"] { background: var(--yellow); scale: 1.35; }
+  /* 寬螢幕：同時攤開 3 張，其餘藏在中間後面 */
+  @media (min-width: 1000px) {
+    .rot .card, .rot .card.front { transform: translate(calc((var(--d) - 1) * 108%), 0) rotate(var(--t)); filter: none; transition: transform .45s steps(5); }
+    .rot .card.off { transform: translate(0, 40px) scale(.9); visibility: hidden; }
+  }
+  .deck { cursor: grab; touch-action: pan-y; user-select: none; }
+  .deck:active, .deck:active .open { cursor: grabbing; }
+  .rot img { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .rot .card { transition: none !important; } }
+  .open { all: unset; display: block; width: 100%; cursor: pointer; }
+  .open:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .art .print { height: 100%; aspect-ratio: auto; width: 62%; }
+  dialog { border: 0; padding: 0; background: none; margin: auto; color: var(--ink); overflow: visible; max-height: none; }
+  dialog::backdrop { background: rgb(27 23 19 / .8); }
+  dialog .card { width: min(90vw, 440px); rotate: -1deg; }
+  dialog .art { height: 46vh; max-height: 400px; }
+  dialog form { text-align: right; margin-top: 12px; }
+  dialog button { font: 900 15px "Noto Sans TC", sans-serif; border: 0; background: var(--ink); color: var(--white); padding: 8px 18px; cursor: pointer; }
+  .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 40px; align-items: center; }
+  .about p { line-height: 2; margin-bottom: 1em; }
+  .rot .art, dialog .art { position: relative; height: 300px; }
+  dialog .art { height: 46vh; }
+  .rot .art img, dialog .art img { position: absolute; inset: 0; margin: auto; max-width: 80%; max-height: 86%; }
+  .card .memo { font: 18px/1.6 "LXGW WenKai TC", cursive; margin-top: 12px; }
+  /* 合作過：剪報條 */
+  .clips { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin-top: 16px; }
+  .clips li { background: var(--white); padding: 8px 18px; font: 900 18px "Noto Serif TC", serif; box-shadow: 3px 4px 0 #0003; rotate: -2deg; }
+  .clips li:nth-child(even) { rotate: 2deg; background: var(--yellow); }
+  /* 全部攤開：大小不一鋪在桌上 */
+  .deck.all { cursor: auto; touch-action: auto; padding-top: 24px; }
+  .deck.all .rot { display: block; width: 100%; columns: 3 260px; column-gap: 32px; perspective: none; }
+  .deck.all .rot .card { break-inside: avoid; margin-bottom: 40px; transform: rotate(var(--t)); filter: none; visibility: visible; transition: none; }
+  .deck.all .card:nth-child(3n+1) .art { height: 360px; }
+  .deck.all .card:nth-child(3n+2) .art { height: 220px; }
+  .deck.all + .nav button:not(.spread) { display: none; }
+  .nav .spread { padding: 0 16px; font-size: 15px; margin-left: 8px; }
+  .letter .send { display: block; text-align: center; text-decoration: none; font-weight: 900; font-size: 17px; padding: 14px; margin-bottom: 12px; background: var(--red); color: var(--white); }
+  .letter button { background: var(--white); color: var(--ink); border: 2px solid var(--ink); }
+  /* 紙屑景深：墊在內容後面，捲動時遠近速度不同 */
+  .sec > :not(.scrap) { position: relative; z-index: 1; }
+  .scrap { position: absolute; z-index: 0; pointer-events: none; width: clamp(80px, 12vw, 190px); }
+  .scrap.news { columns: auto; height: auto; text-align: left; padding: 14px 14px 18px; background: var(--white); color: var(--ink); font: 500 13px/1.8 "Noto Sans TC", sans-serif; rotate: var(--r); box-shadow: 3px 4px 0 #0003; }
+  .scrap.news b { display: block; font: 900 20px/1.4 "Noto Serif TC", serif; border-bottom: 3px double var(--ink); margin-bottom: 6px; }
+  @media (max-width: 1250px) { .scrap.news { display: none; } }   /* 邊界不夠寬會壓到內容 */
+  .scrap.tape { height: 34px; rotate: var(--r); }
+  img.scrap { width: clamp(56px, 8vw, 130px); rotate: var(--r); filter: drop-shadow(4px 7px 3px rgb(30 20 10 / .35)); }
+  /* 撕紙色塊 */
+  .bit { aspect-ratio: 4 / 3; background: var(--c); rotate: var(--r, -8deg); clip-path: polygon(3% 9%, 22% 2%, 41% 8%, 63% 0, 82% 7%, 98% 3%, 94% 30%, 100% 52%, 93% 74%, 97% 95%, 74% 91%, 55% 100%, 33% 92%, 9% 98%, 4% 72%, 0 48%, 7% 28%); }
+  /* 捲過首屏後出現的固定導覽列 */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px max(10px, calc(50% - 560px)); background: var(--paper); box-shadow: 0 3px 0 #0003; translate: 0 -110%; visibility: hidden; transition: translate .25s steps(4), visibility .25s; }
+  .bar.show { translate: 0 0; visibility: visible; }
+  .bar a { color: var(--ink); text-decoration: none; font-weight: 900; font-size: 14px; background: var(--white); padding: 8px 12px; box-shadow: 2px 3px 0 #0003; white-space: nowrap; }
+  .bar .home { margin-right: auto; background: var(--ink); color: var(--white); font: 900 18px "Noto Serif TC", serif; }
+  .bar a:last-child { background: var(--red); color: var(--white); }
+  @media (max-width: 420px) { .bar { gap: 6px; } .bar a { padding: 8px 9px; } }
+  @media (max-width: 600px) { .sec > .scrap { display: none; } }   /* 手機沒有左右邊界可放紙屑 */
+  .nav { flex-wrap: wrap; }
+  .nav button { white-space: nowrap; }
+  @media (max-width: 999px) { .deck { overflow-x: clip; } }   /* 抽走的紙不撐出左右捲動 */
+  /* 手機不可左右滑：飛入的紙片、抽走的海報都裁在畫面內（hidden 給不支援 clip 的舊瀏覽器） */
+  html, main { overflow-x: hidden; overflow-x: clip; }
+  footer { background: var(--ink); color: var(--white); padding: 32px 20px; text-align: center; font-size: 14px; line-height: 2; }
+  footer a { color: inherit; }
+
+  /* 定格動畫的微晃 */
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.still) .boil > * { animation: boil .6s steps(1) infinite; animation-delay: var(--d, 0s); }
+  }
+  @keyframes boil { 0% { transform: none; } 33% { transform: rotate(.9deg) translate(.08cqw, -.06cqw); } 66% { transform: rotate(-.7deg) translate(-.07cqw, .08cqw); } }
+
+  @media (max-aspect-ratio: 4/5) {
+    /* 手機另一套座標（以寬度 100 計） */
+    .stage { width: 100vw; aspect-ratio: 100 / 236; }
+    .p { left: calc(var(--mx, var(--x)) * 1cqw); top: calc(var(--my, var(--y)) * 1cqw); width: calc(var(--mw, var(--w)) * 1cqw); }
+    .sheet, .news { height: calc(var(--mh, var(--h)) * 1cqw); }
+    .dots { height: calc(var(--mw, var(--w)) * 1cqw); }
+    .brand { font-size: 5cqw; padding: 1.2cqw 2.5cqw; }
+    .menu a { font-size: 3cqw; padding: 1cqw 1.8cqw; }
+    h1 { font-size: 11.6cqw; }
+    .lead { font-size: 3.7cqw; padding: 3cqw; }
+    .cta { font-size: 4.6cqw; padding: 3.6cqw; }
+        .stamp { font-size: 3cqw; border-width: .9cqw; }
+    .news { font-size: 1.7cqw; }
+    .tape { height: 5cqw; }
+  }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="頁面導覽">
+  <a class="home" href="#">阿剪</a>
+  <a href="#works">作品</a><a href="#about">關於</a><a href="#collab">合作</a><a href="#contact">聯絡</a>
+</nav>
+<main>
+<div class="hero"><div class="stage">
+  <!-- 背景紙層 -->
+  <div class="p shadow" style="--x:46;--y:-3;--w:58;--r:2deg;--mx:-4;--my:92;--mw:108"><div class="sheet torn" style="--c:var(--blue);--h:52;--mh:106"></div></div>
+  <div class="p shadow" style="--x:-4;--y:45;--w:48;--r:-3deg;--mx:-6;--my:206;--mw:112"><div class="sheet torn" style="--c:var(--pink);--h:16;--mh:34"></div></div>
+  <div class="p shadow" style="--x:34;--y:34;--w:22;--r:9deg;--mx:55;--my:60;--mw:50"><div class="news" style="--h:25;--mh:46" data-news></div></div>
+  <div class="p" style="--x:88;--y:15;--w:7.5;--z:2;--mx:80;--my:130;--mw:18"><div class="bit" style="--c:var(--yellow)"></div></div>
+  <div class="p" style="--x:38;--y:2;--w:13;--mx:74;--my:20;--mw:30"><div class="bit" style="--c:var(--red)"></div></div>
+
+  <div class="p drag" style="--x:3;--y:2.5;--w:14;--r:-2deg;--z:5;--mx:4;--my:3;--mw:35"><div class="brand">阿剪</div></div>
+  <nav class="p" style="--x:19;--y:2.8;--w:27;--z:5;--mx:40;--my:4;--mw:58" aria-label="主選單"><div class="menu"><a href="#works">作品</a><a href="#about">關於</a><a href="#collab">合作</a><a href="#contact">聯絡</a></div></nav>
+
+  <div class="p" style="--x:3;--y:8.5;--w:42;--z:6;--mx:4;--my:18;--mw:94">
+    <h1 aria-label="把看到的城市，剪貼成故事">
+      <span class="line" aria-hidden="true">把看到的城市，</span>
+      <span class="line" aria-hidden="true">剪貼成故事</span>
+    </h1>
+  </div>
+  <div class="p" style="--x:4;--y:23;--w:32;--r:-1.2deg;--z:5;--mx:5;--my:48;--mw:90"><p class="lead">我是阿剪，專畫城市裡的小人物。<br>早餐店的手、轉盤電話、午後的剪刀鋪，一張張剪成小海報。</p></div>
+  <div class="p boil" style="--x:5;--y:34.5;--w:22;--r:-2deg;--z:7;--mx:7;--my:84;--mw:56"><a class="cta" href="#works">翻翻我的剪貼簿 →</a></div>
+
+  <!-- 作品小海報（可拖曳） -->
+  <div class="p drag" style="--x:52;--y:9;--w:14;--r:-4deg;--z:3;--mx:6;--my:104;--mw:40"><div class="print st" style="--c:var(--pink)"><img src="/demo/a-jian/assets/hand.webp" alt="早餐店的手"></div></div>
+  <div class="p drag" style="--x:68;--y:15;--w:14;--r:3deg;--z:4;--mx:50;--my:112;--mw:42"><div class="print st" style="--c:var(--yellow)"><img src="/demo/a-jian/assets/cup.webp" alt="舉杯"></div></div>
+  <div class="p drag" style="--x:56;--y:30;--w:14;--r:5deg;--z:5;--mx:8;--my:160;--mw:40"><div class="print st" style="--c:var(--white)"><img src="/demo/a-jian/assets/cam2.webp" alt="雙眼相機"></div></div>
+  <div class="p drag" style="--x:82;--y:28;--w:13;--r:-6deg;--z:5;--mx:52;--my:166;--mw:40"><div class="print st" style="--c:var(--green)"><img src="/demo/a-jian/assets/phone.webp" alt="轉盤電話"></div></div>
+  <div class="p" style="--x:65;--y:8;--w:11;--r:-6deg;--z:6;--mx:36;--my:100;--mw:28"><div class="tape"></div></div>
+  <div class="p boil" style="--x:92;--y:46;--w:8;--r:14deg;--z:6;--mx:72;--my:216;--mw:22"><div class="stamp">接案<br>中</div></div>
+
+  <!-- 剪下來的素材（Unsplash），可拖曳 -->
+  <div class="p drag boil" style="--x:36;--y:19;--w:15;--r:-24deg;--z:7;--d:-.2s;--mx:70;--my:80;--mw:28"><img src="/demo/a-jian/assets/sc.webp" alt=""></div>
+  <div class="p drag boil" style="--x:89;--y:-2;--w:14;--r:-38deg;--z:6;--d:-.4s;--mx:76;--my:88;--mw:30"><img src="/demo/a-jian/assets/hand.webp" alt=""></div>
+  <div class="p drag boil" style="--x:93;--y:12;--w:6.5;--r:8deg;--z:7;--d:-.5s;--mx:1;--my:141;--mw:13"><img src="/demo/a-jian/assets/flower.webp" alt=""></div>
+</div></div>
+
+<section class="sec rip torn-top" id="works" style="--c:var(--blue);color:var(--white)">
+  <h2 class="line">我的剪貼簿</h2>
+  <p class="intro">「城市小人物」系列。示範作品，以剪貼素材拼成；點一張可以看大圖。</p>
+  <div class="deck"><ul class="rot">
+    <li class="card"><button class="open" type="button" data-t="早餐店的手" data-i="hand" data-c="--pink" data-n="蛋餅店老闆揮手的那一秒，剪成一張招呼。"><div class="art" style="--bg:var(--pink)"><img src="/demo/a-jian/assets/hand.webp" alt="早餐店的手"></div><p class="memo">蛋餅店老闆揮手的那一秒，剪成一張招呼。</p></button></li>
+    <li class="card"><button class="open" type="button" data-t="還在撥號的人" data-i="phone" data-c="--green" data-n="轉盤轉回來的時候，電話那頭的人還在等。"><div class="art" style="--bg:var(--green)"><img src="/demo/a-jian/assets/phone.webp" alt="還在撥號的人"></div><p class="memo">轉盤轉回來的時候，電話那頭的人還在等。</p></button></li>
+    <li class="card"><button class="open" type="button" data-t="裁縫店的午後" data-i="sc" data-c="--red" data-n="剪刀停在桌上，整個下午就慢了下來。"><div class="art" style="--bg:var(--red)"><img src="/demo/a-jian/assets/sc.webp" alt="裁縫店的午後"></div><p class="memo">剪刀停在桌上，整個下午就慢了下來。</p></button></li>
+    <li class="card"><button class="open" type="button" data-t="舉杯" data-i="cup" data-c="--yellow" data-n="外帶杯舉高，是下班前最小的儀式。"><div class="art" style="--bg:var(--yellow)"><img src="/demo/a-jian/assets/cup.webp" alt="舉杯"></div><p class="memo">外帶杯舉高，是下班前最小的儀式。</p></button></li>
+    <li class="card"><button class="open" type="button" data-t="慢快門" data-i="cam2" data-c="--white" data-n="兩顆鏡頭，看了一整條街。"><div class="art" style="--bg:var(--white)"><img src="/demo/a-jian/assets/cam2.webp" alt="慢快門"></div><p class="memo">兩顆鏡頭，看了一整條街。</p></button></li>
+    <li class="card"><button class="open" type="button" data-t="小黃花" data-i="flower" data-c="--ink" data-n="市場角落的一束花，今天的顏色。"><div class="art" style="--bg:var(--ink)"><img src="/demo/a-jian/assets/flower.webp" alt="小黃花"></div><p class="memo">市場角落的一束花，今天的顏色。</p></button></li>
+  </ul></div>
+  <div class="nav" role="group" aria-label="切換作品"></div>
+</section>
+
+<dialog id="view"><div class="card"><div class="art"></div><h3></h3><p></p><form><button type="button" id="shut">關上</button></form></div></dialog>
+
+<section class="sec rip torn-top" id="about">
+  <h2 class="line">關於阿剪</h2>
+  <div class="about">
+    <div class="card"><h3>剪報式自介</h3><p>阿剪，台北。白天看路人，晚上把他們剪下來。</p><p>工具：剪刀、膠水、舊報紙、一台掃描機。偶爾才開 iPad。</p><p>喜歡的題材：早餐店、市場、夜班公車、沒人拿起的電話。</p></div>
+    <div class="art" style="--bg:var(--yellow);height:320px"><img src="/demo/a-jian/assets/sc.webp" alt="" style="max-width:70%"></div>
+  </div>
+</section>
+
+<section class="sec rip torn-top" style="padding-block:72px 64px">
+  <h2 class="line">合作過</h2>
+  <ul class="clips">
+    <li>街角月刊</li><li>夜班週報</li><li>市場誌</li><li>小巷唱片</li><li>慢讀書店</li>
+  </ul>
+  <p style="margin-top:20px;font-size:13px">以上名稱皆為虛構，僅供示範。</p>
+</section>
+
+<section class="sec rip torn-top" id="collab" style="--c:var(--pink)">
+  <h2 class="line">一起剪貼吧</h2>
+  <p class="intro">這些都可以聊，沒列出來的也歡迎。</p>
+  <ul class="grid">
+    <li class="card"><h3>雜誌插圖</h3><p>專欄、封面、內頁小圖。</p></li>
+    <li class="card"><h3>品牌周邊</h3><p>包裝、貼紙、帆布袋、明信片。</p></li>
+    <li class="card"><h3>唱片封面</h3><p>專輯、單曲、演出海報。</p></li>
+    <li class="card"><h3>活動主視覺</h3><p>市集、展覽、快閃的整套視覺。</p></li>
+  </ul>
+  <ol class="grid" style="margin-top:56px">
+    <li class="card"><span class="num">1</span><h3>聊需求</h3><p>用途、尺寸、時程、預算。</p></li>
+    <li class="card"><span class="num">2</span><h3>剪草稿</h3><p>先給你看拼貼草稿，確認方向。</p></li>
+    <li class="card"><span class="num">3</span><h3>上膠交件</h3><p>定稿後交付高解析檔案，並說明授權範圍。</p></li>
+  </ol>
+</section>
+
+<section class="sec rip torn-top" id="contact" style="--c:var(--red);color:var(--white)">
+  <h2 class="line">想請我剪什麼</h2>
+  <p class="intro">勾一勾，會自動幫你寫好開場白。</p>
+  <div class="brief">
+    <fieldset class="picks">
+      <legend>我想找你做（可複選）</legend>
+      <label><input type="checkbox" value="雜誌插圖">雜誌插圖</label>
+      <label><input type="checkbox" value="品牌周邊">品牌周邊</label>
+      <label><input type="checkbox" value="唱片封面">唱片封面</label>
+      <label><input type="checkbox" value="活動主視覺">活動主視覺</label>
+      <label><input type="checkbox" value="還不確定，想先聊聊">還不確定</label>
+    </fieldset>
+    <div class="card letter">
+      <output id="letter"></output>
+      <a class="send" id="send" href="mailto:hello@example.com">寄信給阿剪</a>
+      <button type="button" id="copy">複製這段話</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>阿剪為虛構插畫家，此頁為示範作品・素材來自 <a href="https://unsplash.com/license">Unsplash</a></footer>
+
+<script>
+const $$ = s => [...document.querySelectorAll(s)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 撕紙邊
+$$('.torn').forEach(el => {
+  const pts = [], n = 22, j = () => rand(0, 2.2).toFixed(2);
+  for (let i = 0; i <= n; i++) pts.push(`${i / n * 100}% ${j()}%`);
+  for (let i = 1; i <= n; i++) pts.push(`${100 - j()}% ${i / n * 100}%`);
+  for (let i = n - 1; i >= 0; i--) pts.push(`${i / n * 100}% ${100 - j()}%`);
+  for (let i = n - 1; i > 0; i--) pts.push(`${j()}% ${i / n * 100}%`);
+  el.style.clipPath = `polygon(${pts})`;
+});
+
+$$('[data-news]').forEach(el => el.textContent = '本日特報：街角發現一位剪紙的人。早餐店老闆的手、沒人接的電話、剪刀鋪的下午，都被剪下來貼成海報。阿剪表示，城市裡的小事都值得留一張。早餐店老闆表示，那隻手確實是他的。夜班公車司機正在排隊等著被剪。'.repeat(5));
+
+// 標題逐字剪貼
+const looks = [['--red','--white','Serif'], ['--white','--ink','Sans'], ['--ink','--white','Serif'], ['--yellow','--ink','Sans'], ['--blue','--white','Sans'], ['--white','--red','Serif']];
+let k = 0;
+$$('.line').forEach(line => {
+  line.innerHTML = [...line.textContent].map(c => {
+    const [bg, fg, font] = looks[k++ % looks.length];
+    return `<span class="ch" style="background:var(${bg});color:var(${fg});font-family:'Noto ${font} TC';rotate:${rand(-7, 7).toFixed(1)}deg;translate:0 ${rand(-.07, .07).toFixed(2)}em">${c}</span>`;
+  }).join('');
+});
+
+// 定格飛入
+function paste(el, delay) {
+  if (!motion) return;
+  const a = rand(0, Math.PI * 2);
+  el.animate(
+    [{ translate: `${Math.cos(a) * 45}cqw ${Math.sin(a) * 45}cqw`, scale: 1.5, opacity: 0 },
+     { opacity: 1, offset: .15 },
+     { translate: '0 0', scale: 1, opacity: 1 }],
+    { duration: 560, delay, easing: 'steps(7, end)', fill: 'backwards' });
+}
+$$('.stage > .p').forEach((el, i) => paste(el, i * 90));
+$$('.hero .ch').forEach((el, i) => motion && el.animate(
+  [{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1 }],
+  { duration: 300, delay: 700 + i * 110, easing: 'steps(3, end)', fill: 'backwards' }));
+
+// 作品大圖
+const view = document.getElementById('view');
+$$('.open').forEach(b => b.onclick = () => {
+  const d = b.dataset;
+  view.querySelector('.art').style.setProperty('--bg', `var(${d.c})`);
+  view.querySelector('.art').innerHTML = `<img src="/demo/a-jian/assets/${d.i}.webp" alt="${d.t}">`;
+  view.querySelector('h3').textContent = d.t;
+  view.querySelector('p').textContent = d.n;
+  view.showModal();
+});
+view.onclick = e => e.target === view && view.close();
+document.getElementById('shut').onclick = () => view.close();
+
+// 紙堆抽換：自動抽一張；滑到最上面那張、聚焦、開彈窗、不在畫面內時暫停
+const rot = $$('.rot .card'), ring = document.querySelector('.rot'), nav = document.querySelector('.nav');
+let pos = 0, inView = false, held = false;
+const front = () => (pos % rot.length + rot.length) % rot.length;
+let timer;
+// 每次轉動、關彈窗、滑鼠移開都重新倒數，手動和自動才不會連續跳兩次
+const wait = () => {
+  clearTimeout(timer);
+  if (motion) timer = setTimeout(() => inView && !held && !spread && !view.open && !ring.matches(':has(:focus-visible)') ? go(pos + 1) : wait(), 4000);
+};
+view.onclose = wait;
+// 抽出去甩到右邊再落回堆裡；back 是反向播放（從堆裡抽回最上面）
+const toss = (c, back) => motion && c.animate([
+  { translate: '0 0', rotate: 'y 0deg', zIndex: 9 },
+  { translate: '105% -40px', rotate: 'y -50deg', zIndex: 9, offset: .5 },
+  { translate: '105% -40px', rotate: 'y -50deg', zIndex: back ? 9 : 0, offset: .55 },
+  { translate: '0 0', rotate: 'y 0deg', zIndex: back ? 9 : 0 },
+], { duration: 700, easing: 'steps(10)', direction: back ? 'reverse' : 'normal' });
+const wide = matchMedia('(min-width: 1000px)');
+const depth = i => (i - front() + rot.length) % rot.length;
+let spread = false;
+const shown = i => spread || depth(i) < (wide.matches ? 3 : 1);
+// 寬螢幕的進出場：離開的從一側飛走，新來的從另一側飛入
+const slide = (c, x, entering) => {
+  if (!motion) return;
+  const out = { transform: `translate(${x * 215}%, -40px) rotate(${x * 18}deg)`, opacity: 0, visibility: 'visible' };
+  const at = { transform: `translate(${x * 108}%, 0) rotate(0deg)`, opacity: 1, visibility: 'visible' };
+  c.animate(entering ? [out, at] : [at, out], { duration: 500, easing: 'steps(6)' });
+};
+const go = p => {
+  const old = front(), step = p - pos, before = rot.map((_, i) => step && shown(i));
+  pos = p;
+  wait();
+  rot.forEach((c, i) => {
+    c.style.setProperty('--d', depth(i));
+    c.classList.toggle('front', depth(i) === 0);
+    c.classList.toggle('off', depth(i) > 2);
+  });
+  dots.forEach((d, i) => d.setAttribute('aria-current', shown(i)));
+  if (!step) return;
+  if (!wide.matches) return toss(rot[step > 0 ? old : front()], step < 0);
+  rot.forEach((c, i) => {
+    if (before[i] && !shown(i)) slide(c, step > 0 ? -1 : 1, false);
+    if (!before[i] && shown(i)) slide(c, step > 0 ? 1 : -1, true);
+  });
+};
+wide.onchange = () => go(pos);
+// 拖曳／滑動：紙跟著手走，超過 50px 就換一張（往左拖＝下一張）
+let sx = null, dx = 0;
+const deck = ring.parentElement;   // 整個展示區都能拖，卡片之間的縫也算
+deck.onpointerdown = e => { if (e.button === 0 && !spread) { sx = e.clientX; dx = 0; held = true; } };
+deck.onpointermove = e => {
+  if (sx === null) return;
+  dx = e.clientX - sx;
+  if (Math.abs(dx) < 8) return;
+  deck.setPointerCapture(e.pointerId);   // 確定是拖曳才抓住指標，單純點擊不受影響
+  ring.style.translate = `${dx}px`;
+};
+deck.onpointerup = deck.onpointercancel = () => {
+  if (sx === null) return;
+  sx = null; held = false; ring.style.translate = '';
+  if (Math.abs(dx) > 50) go(pos - Math.sign(dx)); else wait();
+};
+deck.addEventListener('click', e => { if (Math.abs(dx) >= 8 && e.detail) e.stopPropagation(); }, true);   // 拖完不要順便開大圖
+const turnTo = i => { let d = (i - front() + rot.length) % rot.length; if (d > rot.length / 2) d -= rot.length; go(pos + d); };
+const button = (label, text, fn, cls = '') => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text, className: cls, onclick: fn });
+  b.setAttribute('aria-label', label);
+  return nav.appendChild(b);
+};
+button('上一張', '‹', () => go(pos - 1));
+const dots = rot.map((_, i) => button(`第 ${i + 1} 張`, '', () => turnTo(i), 'dot'));
+button('下一張', '›', () => go(pos + 1));
+const spreadBtn = button('切換全部攤開', '全部攤開', () => {
+  // 先記下每張紙現在的位置，換版面後從舊位置飛到新位置
+  const first = rot.map(c => c.getBoundingClientRect()), navTop = nav.getBoundingClientRect().top;
+  rot.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.transition = 'none'; });
+  spread = ring.parentElement.classList.toggle('all');
+  spreadBtn.textContent = spread ? '收回紙堆' : '全部攤開';
+  spreadBtn.setAttribute('aria-pressed', spread);
+  go(pos);
+  if (!spread) scrollBy({ top: nav.getBoundingClientRect().top - navTop, behavior: 'instant' });   // 收回後頁面變短，按鈕留在原地
+  rot.forEach((c, i) => {
+    const a = first[i], b = c.getBoundingClientRect();
+    if (motion) c.animate([
+      { translate: `${a.x + a.width / 2 - b.x - b.width / 2}px ${a.y + a.height / 2 - b.y - b.height / 2}px`, visibility: 'visible' },
+      { translate: '0 -40px', rotate: `${i % 2 ? 9 : -9}deg`, visibility: 'visible', offset: .7 },
+      { translate: '0 0', rotate: '0deg' },
+    ], { duration: 700, delay: (spread ? i : rot.length - 1 - i) * 90, easing: 'steps(6)', fill: 'backwards' });
+    c.style.transition = '';
+  });
+}, 'spread');
+rot.forEach((c, i) => {
+  c.style.setProperty('--t', `${[-3, 4, -6, 3, -4, 6][i]}deg`);
+  c.style.setProperty('--dx', i % 2 ? -9 : 9);
+  const open = c.querySelector('.open'), show = open.onclick;
+  open.onclick = () => shown(i) ? show() : turnTo(i);   // 只露出邊的卡片先抽到最上面
+  open.onfocus = () => open.matches(':focus-visible') && !shown(i) && turnTo(i);
+  c.onpointerenter = () => held = shown(i);
+  c.onpointerleave = () => { held = false; wait(); };
+});
+go(0);
+new IntersectionObserver(([e]) => inView = e.isIntersecting).observe(ring.parentElement);
+// 撕開的段落邊緣
+$$('.torn-top').forEach(el => {
+  const pts = [];
+  for (let i = 0; i <= 40; i++) pts.push(`${i * 2.5}% ${rand(0, 14).toFixed(1)}px`);
+  el.style.clipPath = `polygon(${pts}, 100% 100%, 0 100%)`;
+});
+
+// 捲到才貼上
+if (motion) {
+  const seen = new IntersectionObserver(list => list.filter(e => e.isIntersecting).forEach((e, i) => {
+    seen.unobserve(e.target);
+    e.target.style.visibility = '';
+    paste(e.target, i * 130);
+  }), { threshold: .15 });
+  $$('.sec h2, .sec .intro, .sec .card:not(.rot .card), .picks').forEach(el => { el.style.visibility = 'hidden'; seen.observe(el); });
+}
+
+// 開場白
+const letter = document.getElementById('letter'), copy = document.getElementById('copy');
+const write = () => {
+  const have = $$('.picks input:checked').map(i => i.value);
+  letter.textContent = `嗨阿剪，我想找你做：${have.join('、') || '（勾一勾上面的選項）'}。\n用途與時程我再補充，想先聽聽你的想法。`;
+  copy.textContent = '複製這段話';
+  document.getElementById('send').href = `mailto:hello@example.com?subject=${encodeURIComponent('想找阿剪合作')}&body=${encodeURIComponent(letter.textContent)}`;
+};
+$$('.picks input').forEach(i => i.onchange = write);
+write();
+copy.onclick = () => navigator.clipboard.writeText(letter.textContent)
+  .then(() => copy.textContent = '已複製！', () => copy.textContent = '無法複製，請手動選取');
+
+// 拖曳紙片
+let top_ = 10;
+$$('.drag').forEach(el => {
+  let x = 0, y = 0;
+  el.onpointerdown = e => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.style.zIndex = ++top_;
+    const sx = e.clientX - x, sy = e.clientY - y;
+    el.onpointermove = m => { x = m.clientX - sx; y = m.clientY - sy; el.style.transform = `translate(${x}px, ${y}px)`; };
+    el.onpointerup = el.onpointercancel = () => el.onpointermove = null;
+  };
+});
+
+// 紙屑景深：[區塊, 類型, 位置, 速度]；速度越大越像在前面。只放在左右邊緣
+const scraps = [
+  [0, 'bit', 'left:1%;top:6%;width:90px;--r:-9deg;--c:var(--red)', .12], [0, 'news', 'right:2%;top:10%;--r:7deg', .2],
+  [1, 'bit', 'right:3%;top:8%;--r:11deg;--c:var(--pink)', .12], [1, 'bread', 'left:5%;top:62%;--r:-12deg', .4],
+  [2, 'news', 'right:6%;top:10%;--r:-6deg', .18], [2, 'tape', 'right:22%;top:62%;--r:14deg', .35],
+  [3, 'news', 'right:1%;top:4%;--r:5deg', .18], [3, 'pencil', 'left:2%;top:46%;--r:-28deg;width:clamp(90px,12vw,180px)', .45],
+  [4, 'bit', 'left:2%;top:70%;--r:-8deg;--c:var(--white)', .12], [4, 'origami', 'right:5%;top:12%;--r:20deg', .4],
+];
+// 剪報內容：[區塊編號]: [標題, 內文]
+const notes = {
+  0: ['本週剪貼', '早餐店的手上牆了。下一張想剪夜班公車。'],
+  2: ['號外', '街角出現小海報，路人看完決定去吃蛋餅。'],
+  3: ['接案公告', '雜誌、店家、樂團都歡迎，帶著你的故事來。'],
+};
+const secs = $$('.sec');
+const bits = scraps.map(([n, type, pos, speed]) => {
+  const isImg = ['bread', 'pencil', 'origami'].includes(type);
+  const el = document.createElement(isImg ? 'img' : 'div');
+  if (isImg) { el.src = `/demo/a-jian/assets/${type}.webp`; el.alt = ''; el.className = 'scrap'; }
+  else el.className = `scrap ${type}`;
+  if (type === 'news') el.innerHTML = `<b>${notes[n][0]}</b>${notes[n][1]}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = pos;
+  secs[n].prepend(el);
+  return { el, sec: secs[n], speed };
+});
+if (motion) {
+  let queued = false;
+  const drift = () => {
+    queued = false;
+    bits.forEach(({ el, sec, speed }) => {
+      const r = sec.getBoundingClientRect();
+      const y = (r.top + r.height / 2 - innerHeight / 2) * speed;
+      el.style.translate = `0 ${Math.round(y / 10) * 10}px`;   // 10px 一格，維持定格感
+    });
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(drift); } }, { passive: true });
+  drift();
+}
+
+const bar = document.querySelector('.bar');
+// 往回捲（往頁首方向）出現，往下捲收起；首屏內一律收起
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const d = scrollY - lastY;
+  if (Math.abs(d) < 6) return;   // 忽略手指微抖
+  lastY = scrollY;
+  bar.classList.toggle('show', d < 0 && scrollY > document.querySelector('.hero').offsetHeight * .85);
+}, { passive: true });
+</script>
+</body>
+</html>
