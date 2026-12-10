@@ -11,7 +11,7 @@
     </svg>
     <span ref="landingMarks" class="journey-landing-marks"></span>
     <div ref="traveler" class="journey-traveler" data-pose="idle">
-      <img v-for="name in visiblePoses" :key="name" :data-frame="name" :src="'/images/sketchbook/pose-' + (name === 'read' ? 'read-v2' : name) + '.webp'" alt="" decoding="async">
+      <img v-for="name in visiblePoses" :key="name" :data-frame="name" :src="'/images/sketchbook/pose-' + (name === 'read' ? 'read-v2' : name) + '.webp'" alt="Elio 手繪人物動作" aria-hidden="true" decoding="async">
     </div>
   </div>
   <div v-if="bubble.open" ref="bubbleEl" class="journey-bubble" role="status" :style="{ left: bubble.left + 'px', top: bubble.top + 'px', '--tail': bubble.tail + 'px' }">
@@ -20,12 +20,12 @@
   </div>
   <div v-if="ghost.active" class="journey-ghost" aria-hidden="true" :data-split="ghost.frame === 'lifted' ? '' : null" :style="{ '--x': ghost.x + 'px', '--y': ghost.y + 'px', '--swing': ghost.swing + 'deg', '--legs': ghost.legs + 'deg', '--arm-l': ghost.armL + 'deg', '--arm-r': ghost.armR + 'deg', '--stretch': ghost.stretch, '--h': ghostHeight + 'px' }">
     <template v-if="ghost.frame === 'lifted'">
-      <span class="journey-ghost-carrier"><img class="journey-ghost-legs" src="/images/sketchbook/pose-lifted-body.webp" alt=""></span>
-      <img class="journey-ghost-body" src="/images/sketchbook/pose-lifted-body.webp" alt="">
-      <span class="journey-ghost-carrier"><img class="journey-ghost-hand journey-ghost-hand-l" src="/images/sketchbook/pose-lifted-hand-l.webp" alt=""></span>
-      <span class="journey-ghost-carrier"><img class="journey-ghost-hand journey-ghost-hand-r" src="/images/sketchbook/pose-lifted-hand-r.webp" alt=""></span>
+      <span class="journey-ghost-carrier"><img class="journey-ghost-legs" src="/images/sketchbook/pose-lifted-body.webp" alt="Elio 手繪人物動作" aria-hidden="true"></span>
+      <img class="journey-ghost-body" src="/images/sketchbook/pose-lifted-body.webp" alt="Elio 手繪人物動作" aria-hidden="true">
+      <span class="journey-ghost-carrier"><img class="journey-ghost-hand journey-ghost-hand-l" src="/images/sketchbook/pose-lifted-hand-l.webp" alt="Elio 手繪人物動作" aria-hidden="true"></span>
+      <span class="journey-ghost-carrier"><img class="journey-ghost-hand journey-ghost-hand-r" src="/images/sketchbook/pose-lifted-hand-r.webp" alt="Elio 手繪人物動作" aria-hidden="true"></span>
     </template>
-    <img v-else class="journey-ghost-body" :src="ghostSrc" alt="">
+    <img v-else class="journey-ghost-body" :src="ghostSrc" alt="Elio 手繪人物動作" aria-hidden="true">
   </div>
 </template>
 
