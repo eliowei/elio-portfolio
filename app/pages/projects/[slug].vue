@@ -62,10 +62,7 @@ useHead({
         description: seoDescription,
         url: `${config.public.siteUrl}/projects/${route.params.slug}`,
         image: `${config.public.siteUrl}${project.value?.cover}`,
-        author: {
-          '@type': 'Person',
-          name: 'Elio Wei'
-        }
+        author: { '@id': `${config.public.siteUrl}/#person` }
       })
     }
   ]

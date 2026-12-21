@@ -31,25 +31,6 @@ useHead({
       rel: 'canonical',
       href: `${config.public.siteUrl}/`
     }
-  ],
-  script: [
-    {
-      type: 'application/ld+json',
-      children: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: 'Elio Wei',
-        jobTitle: 'Frontend Engineer',
-        url: 'https://elioflowra.com',
-        description:
-          'Brand websites, landing pages and LINE Official Account integrations.',
-        sameAs: [
-          'https://github.com/eliowei',
-          'https://www.instagram.com/z220168722/',
-          'https://www.threads.com/@eliolee0925'
-        ],
-      }),
-    },
   ]
 })
 const { data } = await useAsyncData(

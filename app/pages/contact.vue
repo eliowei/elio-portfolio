@@ -49,12 +49,7 @@ useHead({
           name: 'Elio Wei',
           url: config.public.siteUrl
         },
-        mainEntity: {
-          '@type': 'Person',
-          name: 'Elio Wei',
-          jobTitle: 'Frontend Engineer',
-          url: config.public.siteUrl
-        }
+        mainEntity: { '@id': `${config.public.siteUrl}/#person` }
       })
     }
   ]

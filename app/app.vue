@@ -16,6 +16,46 @@
 
 <script setup>
 const config = useRuntimeConfig()
+const personId = `${config.public.siteUrl}/#person`
+const websiteId = `${config.public.siteUrl}/#website`
+
+// Site-wide identity: ties the website, the person and the social profiles together on every page.
+useHead({
+  script: [{
+    key: 'ld-identity',
+    type: 'application/ld+json',
+    children: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': websiteId,
+          name: 'Elio Wei',
+          url: config.public.siteUrl,
+          inLanguage: 'zh-Hant',
+          publisher: { '@id': personId }
+        },
+        {
+          '@type': 'Person',
+          '@id': personId,
+          name: 'Elio Wei',
+          alternateName: 'Elio Lee',
+          jobTitle: 'Frontend Engineer',
+          url: config.public.siteUrl,
+          mainEntityOfPage: { '@id': websiteId },
+          description: 'Brand websites, landing pages and LINE Official Account integrations.',
+          sameAs: [
+            'https://portfolio.elioflowra.com/',
+            'https://github.com/eliowei',
+            'https://www.instagram.com/z220168722/',
+            'https://www.threads.com/@eliolee0925'
+          ]
+        }
+      ]
+    })
+  }]
+})
+
 useHead({
   link: [{ rel: 'preload', as: 'image', href: '/images/sketchbook/page-tear-edge.webp', media: '(prefers-reduced-motion: no-preference)' }],
 })
