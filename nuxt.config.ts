@@ -1,4 +1,26 @@
 import { fontsUrl, fontWaitScript, fontWaitStyle } from './app/utils/fontWait'
+// Security headers for every route. The CSP is Report-Only for now (violations show in the browser console, nothing is blocked); promote it to
+// `Content-Security-Policy` once a pass over the pages shows no violations. 'unsafe-inline' is needed by the inline font-wait script and styles in app.head.
+// Third parties: Google Fonts (fontWait.ts), Google Tag Manager (its container also loads Microsoft Clarity), EmailJS (contact form).
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy-Report-Only': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "connect-src 'self' https://api.emailjs.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -80,7 +102,8 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/**': {
-      prerender: true
+      prerender: true,
+      headers: securityHeaders
     },
     // Reads the visitor's country from the request: must run on every request.
     '/api/geo': { prerender: false },
