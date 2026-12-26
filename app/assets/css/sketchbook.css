@@ -25,13 +25,13 @@
   --note: #fffaf4;
   --note-yellow: #fffbec;
   --note-tip: #fafbe5;
-  --heading: "Klee One", "Noto Serif TC", "Microsoft JhengHei", serif;
+  --heading: "Sketch Heading", "Noto Serif TC", "Microsoft JhengHei", serif;
   /* isolation keeps the fibres and the paper light between this background and the content. */
   position: relative;
   isolation: isolate;
   background: var(--paper) url('/images/sketchbook/paper.webp') repeat;
   color: var(--ink);
-  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-family: "Sketch Body", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   line-height: 1.55;
   overflow-x: clip;
 }
@@ -93,14 +93,10 @@
 .note-works { display: grid; grid-template-columns: minmax(0, .40fr) minmax(0, 1fr); gap: 1rem; align-items: center; padding: .25rem 0 1.5rem 4%; }
 .note-works .ink-button, .note-about .ink-button, .note-contact .ink-button { margin-top: .5rem; }
 .work-deck { min-width: 0; }
-.work-track { display: flex; gap: .125rem; position: relative; padding: 1.25rem .75rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; overflow-anchor: none; }
-.work-card { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; background: #f7ead8; border: 1px solid var(--rule); padding: .5rem .5rem .25rem; box-shadow: 3px 4px 0 var(--shadow-brown); rotate: -5deg; }
-.work-card:last-child { scroll-snap-align: end; }
-.work-card:nth-child(2n) { rotate: 4deg; }
-.work-card:nth-child(3n) { rotate: 6deg; }
+.work-card { position: relative; min-width: 0; background: #f7ead8; border: 1px solid var(--rule); padding: .5rem .5rem .25rem; box-shadow: 3px 4px 0 var(--shadow-brown); rotate: -2deg; }
 .work-card:hover, .work-card:focus-within { z-index: 3; rotate: 0deg; translate: 0 -5px; }
 .work-card img { width: 100%; aspect-ratio: 1.55; object-fit: contain; background: #eee0cd; border: 1px solid var(--tan-light); }
-.work-card h3 { margin: .375rem 2px; font-size: .75rem; }
+.work-card h3 { margin: .375rem 2px; font-size: 1.125rem; }
 .work-controls { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; font-size: .75rem; }
 .work-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--accent); }
 .work-controls button:hover { text-decoration: underline; }
@@ -137,7 +133,6 @@
   .service-notes .paper-note, .work-card { transition: rotate var(--hover-ms) var(--paper-ease), translate var(--hover-ms) var(--paper-ease), box-shadow var(--hover-ms) ease, border-color var(--hover-ms) ease; }
   .service-notes .paper-note::before, .work-card::before { transition: rotate var(--hover-ms) var(--paper-ease), scale var(--hover-ms) var(--paper-ease); }
   .service-notes .paper-note::after { transition: opacity var(--hover-ms) ease; }
-  .work-track { scroll-behavior: smooth; }
 }
 @media (max-width: 960px) {
   .sketchbook .sheet { width: min(calc(100% - 2rem), 1160px); }
@@ -162,9 +157,6 @@
   .service-notes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
   .note-works { grid-template-columns: minmax(0,1fr); gap: .5rem; }
   @media (prefers-reduced-motion: no-preference) { .sketchbook .note-works { padding-inline-start: 4rem; } }
-  .work-track { padding-inline: 1rem; scroll-padding-inline: 1rem; gap: 2rem; }
-  .work-card { rotate: -2deg; }
-  .work-card:nth-child(n + 2) { rotate: 2deg; }
   .process-notes { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .process-notes li:nth-child(2) .process-arrow { display: none; }
   .note-about { grid-template-columns: minmax(0,1fr) minmax(0,.6fr); }
@@ -174,7 +166,7 @@
 }
 
 .journey-layer { position: absolute; inset: 0; pointer-events: none; }
-.journey-layer .notebook-path { z-index: 0; }
+.journey-layer .notebook-path { z-index: 0; will-change: transform; } /* its own layer: drawing the line must not repaint the paper */
 .journey-layer .notebook-path mask path { stroke: white; stroke-dasharray: none; stroke-width: 10; }
 .journey-traveler { position: absolute; top: 0; left: 0; width: 0; height: 0; display: none; z-index: 4; --journey-height: clamp(64px, 10vw, 116px); }
 .journey-traveler.is-ready { display: block; }
@@ -206,11 +198,8 @@
   @keyframes notebook-underline { from { transform: rotate(-3deg) scaleX(0); } to { transform: rotate(-3deg) scaleX(1); } }
 }
 
-.work-card.is-current { z-index: 2; border-color: var(--accent); }
-
 .sketchbook .notebook > section > *,
 .sketchbook .note-footer > * { min-width: 0; }
-.sketchbook .note-works .work-track { width: 100%; }
 .sketchbook .note-services,
 .sketchbook .note-works,
 .sketchbook .note-process,
@@ -296,7 +285,6 @@
 }
 
 
-.work-track::-webkit-scrollbar { display: none; }
 .sketchbook .services-intro { margin-block-end: clamp(2rem, 4vw, 4rem); }
 .sketchbook .note-services { padding-block-end: max(4.5rem, 7vw); }
 .journey-traveler:is([data-card-stage="tuck"], [data-card-stage="drop-tuck"]) { opacity: 0; }
@@ -306,11 +294,6 @@
 }
 .journey-traveler [data-frame="drop"] { --pose-height: .90; }
 .journey-traveler[data-card-stage="jump"]::after { display: none; }
-
-@media (min-width: 681px) {
-  .work-track { display: flex; gap: 1.5rem; overflow-x: auto; scroll-padding-inline: .75rem; }
-  .work-card { flex-basis: calc((100% - 3.2rem) / 3); }
-}
 
 .sketchbook .note-about + .notebook-faq { margin-block-start: clamp(4.5rem, 9vw, 7rem); }
 
@@ -838,6 +821,7 @@ html.journey-poke-hover { cursor: pointer; }
   border-right: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
 }
+.journey-bubble[data-tail="none"]::after { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .journey-bubble { transform-origin: 50% 100%; animation: journey-bubble-pop 200ms cubic-bezier(.3,1.4,.5,1) both; }
   .journey-traveler[data-reaction] img { transform-origin: 50% 100%; }
@@ -905,6 +889,12 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
 .note-footer a[aria-label="Elio Wei 首頁"] { display: block; width: fit-content; padding-block: .5rem .125rem; }
 .note-social .social-glyph { width: 1.25em; height: 1.25em; }
 
+/* ── Prices and direct messages ───────────────────────────────────────────── */
+.text-link { display: inline-block; padding-block: .375rem; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.sketchbook .service-notes .service-price { color: var(--accent); font-weight: 700; }
+.sketchbook .inquiry-threads { margin: 2.5rem 0 0 1rem; font-size: .875rem; }
+.inquiry-threads .ink-button { display: flex; width: fit-content; margin-top: .5rem; }
+
 /* ── 404 / error page ─────────────────────────────────────────────────────── */
 .notfound-page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 2rem; min-height: min(72vh, 640px); padding-block: clamp(2rem, 6vw, 4.5rem); }
 .notfound-copy h1 { margin-block: .375rem 1rem; font-size: clamp(2.5rem, 5.2vw, 3.5rem); line-height: 1.2; }
@@ -958,17 +948,27 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
 .service-notes .paper-note:hover::before, .service-notes .paper-note:focus-visible::before { rotate: -4deg; scale: 1.08 .94; }
 
 /* Polaroid lift: picked up by its top edge, nearly but not perfectly straight. */
-.work-card { transform: translateY(var(--sway-lift, 0px)) rotate(var(--sway, 0deg)); transform-origin: 50% 0; }
+/* A pile of prints with depth. Each card's transform comes from FeaturedProjects.vue; --work-spread is how far the sides show. */
+.work-stage { --work-spread: 22.5%; display: grid; justify-items: center; padding-block: .75rem; touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; }
+.sketchbook .work-stage .work-card { grid-area: 1 / 1; width: 70%; padding-bottom: .5rem; rotate: none; will-change: transform; }
+.sketchbook .work-stage .work-card:not(.is-current) { translate: none; }
+.sketchbook .work-stage .work-card.is-current { box-shadow: 2px 4px 0 var(--shadow-brown), 0 16px 24px -8px #6d503566, inset 0 0 0 2px #fff4e0a6; }
+.work-stage .work-card img, .work-blank { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.work-stage .work-card p { margin: 0 2px; font-size: .875rem; color: var(--soft-ink); }
+.work-stage.is-dragging, .work-stage.is-dragging * { cursor: grabbing; }
+.work-deck .work-controls { justify-content: center; }
+@media (max-width: 680px) {
+  .work-stage { --work-spread: 14%; }
+  .sketchbook .work-stage .work-card { width: 88%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-stage .work-card { transition: translate var(--hover-ms) var(--paper-ease); }
+}
 .sketchbook .work-card:hover, .sketchbook .work-card:focus-within { rotate: -1deg; translate: 0 -6px; box-shadow: 2px 6px 0 var(--shadow-brown), 8px 16px 16px -6px #6d503557, inset 0 0 0 2px #fff4e0a6; }
 .work-card:hover::before { rotate: -3deg; scale: 1.06 .95; }
 
 /* Paper press: only the cards that are links. */
-.sketchbook .service-notes .paper-note:active, .sketchbook .work-track:not(.is-dragging) .work-card:active { translate: 0 -1px; box-shadow: 2px 2px 0 var(--shadow-brown), 2px 2px 4px #6d50352e, inset 0 0 0 2px #fff4e0a6; transition-duration: var(--press-ms); }
-
-/* Mouse drag drives the carousel's own scroller; snapping waits until the cards have come to rest. */
-.work-track { user-select: none; }
-.work-track.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
-.work-track.is-dragging * { cursor: grabbing; }
+.sketchbook .service-notes .paper-note:active, .sketchbook .work-stage .work-card.is-current:active { translate: 0 -1px; box-shadow: 2px 2px 0 var(--shadow-brown), 2px 2px 4px #6d50352e, inset 0 0 0 2px #fff4e0a6; transition-duration: var(--press-ms); }
 
 /* Phase 2: Process stamp, About check marks and portrait tilt */
 .process-stamp, .inquiry-stamp {
@@ -1009,11 +1009,38 @@ html.journey-dragging body { user-select: none; -webkit-user-select: none; }
   content: ""; position: absolute; top: -8px; left: 24px; width: 44px; height: 14px; rotate: -4deg;
   background: #e9bc7cbd; box-shadow: 1px 2px 0 #aa805a4d; clip-path: polygon(0 8%, 5% 0, 12% 12%, 100% 0, 96% 55%, 100% 100%, 10% 90%, 4% 100%, 0 70%);
 }
-.sketch-toast [data-slot="title"] { color: #9e432c; font: 700 1rem/1.4 "Klee One", "Noto Serif TC", "Songti TC", Georgia, serif; }
+.sketch-toast [data-slot="title"] { color: #9e432c; font: 700 1rem/1.4 "Sketch Heading", "Noto Serif TC", "Songti TC", Georgia, serif; }
 .sketch-toast [data-slot="description"] { color: #5f5148; font-size: .875rem; }
 .sketch-toast [data-slot="progress"] { display: none; }
 .sketch-toast [data-slot="close"] { color: #5f5148; }
 @media (prefers-reduced-motion: no-preference) {
   .sketch-toast.sketch-toast[data-state="open"] { animation: toast-settle 400ms cubic-bezier(.25, .8, .3, 1.25) both; }
   @keyframes toast-settle { from { opacity: 0; translate: 0 16px; rotate: 3deg; } to { opacity: 1; translate: 0 0; rotate: -1deg; } }
+}
+
+/* ── Depth while scrolling ────────────────────────────────────────────────────
+   Drawings at different distances pass at different speeds; text and cards never move. Driven by the browser's scroll
+   timeline (no script), so browsers without it simply show everything standing still. */
+.foreground { position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: none; display: none; }
+.foreground-leaf { position: absolute; width: 190px; color: var(--sage); fill: var(--sage-fill); stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; filter: blur(2.5px); opacity: .8; }
+.foreground-leaf:nth-child(odd) { right: calc(50% + 604px); rotate: 24deg; }
+.foreground-leaf:nth-child(even) { left: calc(50% + 604px); rotate: -20deg; scale: -1 1; }
+.foreground-leaf:nth-child(1) { top: 17%; }
+.foreground-leaf:nth-child(2) { top: 36%; }
+.foreground-leaf:nth-child(3) { top: 58%; }
+.foreground-leaf:nth-child(4) { top: 80%; }
+@media (min-width: 1280px) { .foreground { display: block; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes depth-drift { from { translate: var(--drift-x, 0) var(--drift); } to { translate: calc(var(--drift-x, 0px) * -1) calc(var(--drift) * -1); } }
+    /* Positive: nearer than the page, passes faster. Negative: further away, lags behind. */
+    .foreground-leaf { --drift: 170px; }
+    .sketchbook-home .scenery-grass { --drift: 22px; }
+    .sketchbook-home .pencil-sprig { --drift: 34px; }
+    .sketchbook-home .pencil-rays { --drift: -18px; }
+    .sketchbook-home .pencil-cloud { --drift: 0px; --drift-x: -26px; }
+    .foreground-leaf, .sketchbook-home .scenery:not(.scenery-mountain) { animation: depth-drift linear both; animation-timeline: view(); }
+    .sketchbook-home .is-revealing > .scenery:not(.scenery-mountain) { animation: sketchbook-fade-in 560ms ease-out both, depth-drift linear both; animation-timeline: auto, view(); }
+  }
 }

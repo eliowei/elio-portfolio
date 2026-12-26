@@ -14,7 +14,7 @@
       <img v-for="name in visiblePoses" :key="name" :data-frame="name" :src="'/images/sketchbook/pose-' + (name === 'read' ? 'read-v2' : name) + '.webp'" alt="Elio 手繪人物動作" aria-hidden="true" decoding="async">
     </div>
   </div>
-  <div v-if="bubble.open" ref="bubbleEl" class="journey-bubble" role="status" :style="{ left: bubble.left + 'px', top: bubble.top + 'px', '--tail': bubble.tail + 'px' }">
+  <div v-if="bubble.open" ref="bubbleEl" class="journey-bubble" role="status" :data-tail="bubble.pointing ? null : 'none'" :style="{ left: bubble.left + 'px', top: bubble.top + 'px', '--tail': bubble.tail + 'px' }">
     <p>{{ bubble.text }}</p>
     <NuxtLink v-if="bubble.to" :to="bubble.to" class="ink-button" @click="closeBubble">{{ bubble.label }}</NuxtLink>
   </div>
@@ -42,7 +42,7 @@ const jumpGap = ref(null)
 const traveler = ref(null)
 const landingMarks = ref(null)
 const bubbleEl = ref(null)
-const bubble = reactive({ open: false, text: '', to: '', label: '', left: 0, top: 0, tail: 0 })
+const bubble = reactive({ open: false, text: '', to: '', label: '', left: 0, top: 0, tail: 0, pointing: true })
 
 const ghost = reactive({ active: false, x: 0, y: 0, swing: 0, legs: 0, armL: 0, armR: 0, stretch: 0, height: 116, frame: 'lifted' })
 const ghostSrc = computed(() => '/images/sketchbook/pose-' + ghost.frame + '.webp')
@@ -137,6 +137,12 @@ const arrivalSwap = .57
 const peekStretch = 3.8
 const runSpeed = 1100
 const walkSpeed = 750
+// With a mouse wheel Elio walks after the page at his own pace instead of being thrown along by every notch.
+const followTime = .35 // seconds he trails behind; higher is calmer
+const followPace = 90 // px of scrolling per second; he never walks slower than this, so he arrives instead of creeping to a stop
+const followReach = 180 // px of scrolling he may fall behind, so a long scroll never leaves him off screen
+const followRunSpeed = 520 // px of scrolling per second, lower than runSpeed because the pace is already evened out
+const followWalkSpeed = 360
 
 let cleanup
 
@@ -201,6 +207,42 @@ onMounted(() => {
       return Math.min(position, total)
     }
 
+    // The route as a table of points, because asking the browser (getPointAtLength) costs over a millisecond a time on a
+    // path this long, and scrolling needs three points per frame.
+    let route = []
+
+    function traceRoute(curves) {
+      const steps = 48
+      let length = 0
+      route = [{ x: curves[0][0].x, y: curves[0][0].y, length }]
+      for (const [from, [ax, ay], [bx, by], to] of curves) {
+        for (let step = 1; step <= steps; step++) {
+          const t = step / steps
+          const u = 1 - t
+          const x = u * u * u * from.x + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * to.x
+          const y = u * u * u * from.y + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * to.y
+          const last = route.at(-1)
+          length += Math.hypot(x - last.x, y - last.y)
+          route.push({ x, y, length })
+        }
+      }
+      for (const point of route) point.length *= total / length // agree with the browser's own measure
+    }
+
+    function pointAt(distance) {
+      let low = 0
+      let high = route.length - 1
+      while (high - low > 1) {
+        const middle = (low + high) >> 1
+        if (route[middle].length <= distance) low = middle
+        else high = middle
+      }
+      const from = route[low]
+      const to = route[high]
+      const t = gsap.utils.clamp(0, 1, (distance - from.length) / (to.length - from.length || 1))
+      return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }
+    }
+
     function paint(progress, velocity = 0) {
       if (reacting) endReaction()
       const arrivalProgress = gsap.utils.clamp(0, 1, (progress - arrivalStart) / (1 - arrivalStart))
@@ -216,7 +258,7 @@ onMounted(() => {
         landedTimer = setTimeout(() => notebook.classList.remove('journey-landed'), 480)
       }
       previousDistance = distance
-      const point = line.value.getPointAtLength(distance)
+      const point = pointAt(distance)
       const arrivalTravel = Math.min(1, arrivalProgress / arrivalSwap)
       const x = gsap.utils.interpolate(point.x, arrival.x, arrivalTravel)
       const y = gsap.utils.interpolate(point.y, arrival.y, arrivalTravel)
@@ -239,8 +281,8 @@ onMounted(() => {
       const flight = mobileFlight.value && !serviceBeat && arrivalTravel === 0 && progress > 0 && !swapped
       clearTimeout(landingTimer)
       if (Math.abs(delta) > .00005) {
-        const ahead = line.value.getPointAtLength(Math.min(total, distance + 3))
-        const behind = line.value.getPointAtLength(Math.max(0, distance - 3))
+        const ahead = pointAt(Math.min(total, distance + 3))
+        const behind = pointAt(Math.max(0, distance - 3))
         const horizontal = arrivalTravel > 0 ? arrival.x - point.x : ahead.x - behind.x
         const direction = inFaqLane && Math.abs(horizontal) < .5 ? -1 : Math.sign(horizontal) || 1
         traveler.value.style.setProperty('--facing', direction * delta < 0 ? '-1' : '1')
@@ -256,7 +298,8 @@ onMounted(() => {
         } else {
           glide = null
           flightDirection = 0
-          running = speed >= (running ? walkSpeed : runSpeed)
+          const [walk, run] = mobileFlight.value ? [walkSpeed, runSpeed] : [followWalkSpeed, followRunSpeed]
+          running = speed >= (running ? walk : run)
           pose(peeking ? 'idle' : jumping ? 'drop' : landing || ducking ? 'crouch' : running ? 'run' : 'walk')
         }
       }
@@ -295,8 +338,56 @@ onMounted(() => {
       }, 160)
     }
 
+    let followTarget = 0
+    let followVelocity = 0
+    let followSpeed = 0
+    let following = false
+
+    function follow(time, deltaTime) {
+      const span = trigger.end - trigger.start
+      const reach = followReach / span
+      const seconds = Math.min(deltaTime, 50) / 1000
+      // A critically damped spring: starts gently and never overshoots.
+      const from = gsap.utils.clamp(followTarget - reach, followTarget + reach, previousProgress)
+      const omega = 2 / followTime
+      const decay = Math.exp(-omega * seconds)
+      const gap = from - followTarget
+      const push = (followVelocity + omega * gap) * seconds
+      followVelocity = (followVelocity - omega * push) * decay
+      let next = followTarget + (gap + push) * decay
+      const step = followPace / span * seconds
+      const left = followTarget - from
+      if (Math.abs(next - from) < step) {
+        next = from + Math.sign(left) * Math.min(step, Math.abs(left))
+        followVelocity = Math.sign(left) * followPace / span
+      }
+      if (Math.abs(next - followTarget) * span < 1) {
+        next = followTarget
+        stopFollowing()
+      }
+      // Averaged over a few frames, so uneven wheel events do not make him flicker between walking and running.
+      const speed = Math.abs(next - previousProgress) * span / Math.max(seconds, .001)
+      followSpeed += (speed - followSpeed) * (1 - Math.exp(-seconds / .2))
+      paint(next, followSpeed)
+    }
+
+    function stopFollowing() {
+      gsap.ticker.remove(follow)
+      following = false
+      followVelocity = 0
+      followSpeed = 0
+    }
+
+    function followTo(progress) {
+      followTarget = progress
+      if (following) return
+      following = true
+      gsap.ticker.add(follow)
+    }
+
     function rebuild() {
       const resumeProgress = trigger ? previousProgress : null
+      stopFollowing()
       trigger?.kill()
       const bounds = notebook.getBoundingClientRect()
       const mobile = window.matchMedia('(max-width: 680px)').matches
@@ -527,6 +618,7 @@ onMounted(() => {
       const last = points.at(-1)
       line.value.setAttribute('d', path)
       total = line.value.getTotalLength()
+      traceRoute(points.slice(1).map((next, index) => [points[index], ...handles[index + 1], next]))
       landingStart = serviceBeats.find(beat => beat.stage === 'landing')?.start
       const cardTiming = { 'peek-right': mobile ? 6.5 : peekStretch, 'peek-left': peekStretch, 'peek-retract': 3.8, 'peek-right-retract': 6.8, 'drop-tuck': .26, jump: .70, landing: 1.4 }
       timedBeats = serviceBeats.filter(beat => cardTiming[beat.stage])
@@ -545,7 +637,9 @@ onMounted(() => {
           const scroll = window.scrollY
           if (initializing || scroll === lastScroll) return
           lastScroll = scroll
-          paint(self.progress, self.getVelocity())
+          // A finger moves the page smoothly by itself, so on phones he stays right with it.
+          if (mobileFlight.value) paint(self.progress, self.getVelocity())
+          else followTo(self.progress)
         },
       })
       initializing = false
@@ -674,15 +768,7 @@ onMounted(() => {
       bubble.open = true
       bubbleScroll = window.scrollY
       await nextTick()
-
-      const rect = visibleFrame().getBoundingClientRect()
-      const frame = notebook.getBoundingClientRect()
-      const width = bubbleEl.value?.offsetWidth ?? 0
-      const centre = rect.left + rect.width / 2 - frame.left
-      const left = gsap.utils.clamp(width / 2 + 8, Math.max(width / 2 + 8, frame.width - width / 2 - 8), centre)
-      bubble.left = left
-      bubble.top = rect.top - frame.top
-      bubble.tail = gsap.utils.clamp(16, Math.max(16, width - 16), width / 2 + centre - left)
+      settleBubble(visibleFrame().getBoundingClientRect())
 
       reactionTimer = setTimeout(() => {
         reacting = false
@@ -729,6 +815,7 @@ onMounted(() => {
     let lastHintAt = 0
     let hintBefore = null // the pose he had before waving, so an interaction does not leave him waving
     let hintPoseTimer
+    let hintBlockedAt = null // scroll position where the hint had no clear spot
     try {
       hintCount = Number(sessionStorage.getItem(HINT_KEY)) || 0
       engaged = localStorage.getItem(ENGAGED_KEY) === '1'
@@ -758,9 +845,68 @@ onMounted(() => {
       const width = bubbleEl.value?.offsetWidth ?? 0
       const centre = x - frame.left
       const left = gsap.utils.clamp(width / 2 + 8, Math.max(width / 2 + 8, frame.width - width / 2 - 8), centre)
+      bubble.pointing = true
       bubble.left = left
       bubble.top = y - frame.top
       bubble.tail = gsap.utils.clamp(16, Math.max(16, width - 16), width / 2 + centre - left)
+    }
+
+    // The boxes a bubble must stay off: every line of text and control in view, plus the pictures (which may be covered if need be).
+    function obstacles() {
+      const texts = []
+      const pictures = []
+      const add = (list, rects) => {
+        for (const rect of rects) {
+          const left = Math.max(rect.left, 0)
+          const right = Math.min(rect.right, window.innerWidth)
+          if (right > left && rect.bottom > 0 && rect.top < window.innerHeight) list.push({ left, right, top: rect.top, bottom: rect.bottom })
+        }
+      }
+      const range = document.createRange()
+      for (const element of notebook.querySelectorAll('h1, h2, h3, p, li, dt, dd, a.ink-button, button')) {
+        if (element.closest('.journey-bubble, .work-card[aria-hidden]')) continue
+        range.selectNodeContents(element)
+        add(texts, element.matches('.ink-button, button') ? [element.getBoundingClientRect()] : range.getClientRects())
+      }
+      for (const element of notebook.querySelectorAll('img:not([aria-hidden], [aria-hidden] *)')) add(pictures, [element.getBoundingClientRect()])
+      const header = document.querySelector('.masthead')
+      if (header) add(texts, [header.getBoundingClientRect()])
+      return { texts, pictures }
+    }
+
+    // Puts the open bubble in the clearest spot near Elio: no text underneath if there is any such place, then close to him.
+    // The tail shows only when the bubble ends up right above his head. Returns false when it still covers text.
+    function settleBubble(sprite) {
+      const width = bubbleEl.value?.offsetWidth ?? 0
+      const height = bubbleEl.value?.offsetHeight ?? 0
+      const { texts, pictures } = obstacles()
+      const overlap = (list, x, y, margin) => list.reduce((sum, box) =>
+        sum + Math.max(0, Math.min(x + width + margin, box.right) - Math.max(x - margin, box.left))
+        * Math.max(0, Math.min(y + height + margin, box.bottom) - Math.max(y - margin, box.top)), 0)
+      const maxX = document.documentElement.clientWidth - width - 8
+      const maxY = window.innerHeight - height - 8
+      const centre = sprite.left + sprite.width / 2
+      const above = sprite.top - height - 22
+      const ys = [above]
+      for (let y = 8; y <= maxY; y += 8) ys.push(y)
+      let best
+      for (const wanted of [centre - width / 2, sprite.right + 12, sprite.left - width - 12, 8, maxX]) {
+        const x = gsap.utils.clamp(8, Math.max(8, maxX), wanted)
+        for (const y of ys) {
+          if (y < 8 && y !== above) continue
+          const gapX = Math.max(0, sprite.left - x - width, x - sprite.right)
+          const gapY = Math.max(0, sprite.top - y - height, y - sprite.bottom)
+          const covered = overlap(texts, x, y, 4) + overlap([sprite], x, y, 0)
+          const cost = covered * 100 + overlap(pictures, x, y, 0) * .5 + Math.hypot(gapX, gapY) * 20 + (y < 8 ? 1e6 : 0)
+          if (!best || cost < best.cost) best = { x, y, cost, clear: covered === 0 }
+        }
+      }
+      const frame = notebook.getBoundingClientRect()
+      bubble.pointing = best.y === above && centre > best.x && centre < best.x + width
+      bubble.left = best.x + width / 2 - frame.left
+      bubble.top = best.y + height + 22 - frame.top // the CSS lifts the box by its height + 22px
+      bubble.tail = gsap.utils.clamp(16, Math.max(16, width - 16), centre - best.x)
+      return best.clear
     }
 
     async function sayAt(text, x, y, hideAfter) {
@@ -898,6 +1044,7 @@ onMounted(() => {
       const standing = t.querySelector('[data-frame="' + restoreTo + '"]') ?? visibleFrame()
       const rect = standing.getBoundingClientRect()
       sayAt(landLines[landCursor++ % landLines.length], rect.left + rect.width / 2, rect.top - 4, 1800)
+        .then(() => settleBubble(rect))
       setTimeout(() => {
         if (t.dataset.pose === 'crouch') applyPose(restoreTo) // untouched by scrolling: stand back up
         returning = false
@@ -988,14 +1135,21 @@ onMounted(() => {
 
     // A friendly nudge: he waves and says hello when he stands still in view. Up to three times a visit,
     // 20s apart, and never again once the visitor has played with him.
-    const hintTimer = setInterval(() => {
+    const hintTimer = setInterval(async () => {
       if (engaged || hintCount >= HINT_LIMIT || reacting || dragging || returning || press || bubble.open) return
       if (lastHintAt && performance.now() - lastHintAt < 20000) return
       const t = traveler.value
       if (!t || !t.classList.contains('is-ready') || t.dataset.cardStage || !restingPoses.includes(t.dataset.pose)) return
       if (performance.now() - lastScrollAt < 1500) return
       const rect = visibleFrame().getBoundingClientRect()
-      if (rect.top < 60 || rect.bottom > window.innerHeight - 10) return
+      if (rect.top < 60 || rect.bottom > window.innerHeight - 10 || hintBlockedAt === window.scrollY) return
+      // Nobody asked for this one: if it cannot be shown without covering text, wait until he stands somewhere else.
+      await sayAt('戳戳我？也可以把我拎起來喔～', rect.left + rect.width / 2, rect.top, 7000)
+      if (!settleBubble(rect)) {
+        bubble.open = false
+        hintBlockedAt = window.scrollY
+        return
+      }
       hintCount += 1
       lastHintAt = performance.now()
       try { sessionStorage.setItem(HINT_KEY, String(hintCount)) } catch { /* ignore */ }
@@ -1006,7 +1160,6 @@ onMounted(() => {
         if (!reacting && !dragging && t.dataset.pose === 'wave' && hintBefore) applyPose(hintBefore)
         hintBefore = null
       }, 2200)
-      sayAt('戳戳我？也可以把我拎起來喔～', rect.left + rect.width / 2, rect.top, 7000)
     }, 800)
 
     document.addEventListener('pointerdown', onPointerDown)
@@ -1047,6 +1200,7 @@ onMounted(() => {
       document.documentElement.classList.remove('journey-poke-hover')
       bubble.open = false
       resize.disconnect()
+      stopFollowing()
       cancelAnimationFrame(frame)
       clearTimeout(settle)
       clearTimeout(landedTimer)

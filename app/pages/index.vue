@@ -8,7 +8,7 @@ definePageMeta({ layout: false })
 
 // Search engines flag descriptions that are too short (Bing suggests 150-160 characters). Chinese results are
 // cut off earlier, so the services come first.
-const description = 'Elio Wei 為小型品牌與專業服務者提供品牌形象網站、一頁式網站與活動頁建置，支援手機版面並包含基礎 SEO 設定，也可依需求評估 LINE 官方帳號、LINE Bot 整合與客製化功能。從需求討論、規劃設計、開發實作到測試上線，協助你把想法整理成清楚好用的網站。歡迎瀏覽作品案例，聊聊你的需求。'
+const description = 'Elio Wei 為小型品牌與專業服務者提供品牌形象網站、一頁式網站與活動頁建置，支援手機版面並包含基礎 SEO 設定，也可依需求評估 LINE 官方帳號、LINE Bot 整合與系統開發。從需求討論、規劃設計、開發實作到測試上線，協助你把想法整理成清楚好用的網站。歡迎瀏覽作品案例，聊聊你的需求。'
 
 useSeoMeta({
   title: 'Elio Wei｜品牌網站建置與 LINE OA 整合',

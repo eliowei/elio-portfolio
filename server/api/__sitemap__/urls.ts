@@ -1,4 +1,7 @@
-const CONTACT_LASTMOD = '2026-07-31'
+import { services } from '../../../app/data/services'
+
+// Contact, pricing and service pages: update when their content changes.
+const PAGES_LASTMOD = '2026-12-25'
 
 export default defineSitemapEventHandler(async (event) => {
   const projects = await queryCollection(event, 'projects').all()
@@ -9,10 +12,10 @@ export default defineSitemapEventHandler(async (event) => {
       loc: '/',
       lastmod: latest
     },
-    {
-      loc: '/contact',
-      lastmod: CONTACT_LASTMOD
-    },
+    ...['/contact', '/pricing', ...services.map(service => `/services/${service.slug}`)].map(loc => ({
+      loc,
+      lastmod: PAGES_LASTMOD
+    })),
     ...projects.map(project => ({
       loc: project.path,
       lastmod: project.updatedAt,

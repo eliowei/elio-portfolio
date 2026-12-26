@@ -3,7 +3,7 @@ type ProjectAnalytics = {
   title: string
 }
 
-type ContactSource = | 'navbar' | 'home' | 'product_page' | 'footer'
+type ContactSource = 'navbar' | 'footer' | 'home' | 'product_page' | 'service_page' | 'pricing_page' | 'other'
 
 export const useAnalytics = () => {
 
@@ -29,7 +29,6 @@ export const useAnalytics = () => {
 
   const trackProjectView = (project: ProjectAnalytics) => sendProjectEvent('project_view', project)
   const trackProjectDemoClick = (project: ProjectAnalytics) => sendProjectEvent('project_demo_click', project)
-  const trackProjectGithubClick = (project: ProjectAnalytics) => sendProjectEvent('project_github_click', project)
 
   const trackSocialClick = (platform: string) => {
     push('social_click', {
@@ -45,5 +44,26 @@ export const useAnalytics = () => {
     })
   }
 
-  return { trackProjectView, trackProjectDemoClick, trackProjectGithubClick, trackContactClick, trackContactSubmit, trackSocialClick }
+  // One listener on the page frame covers every contact and social link, so a new button cannot be left untracked.
+  const trackLinkClick = (event: MouseEvent, path: string) => {
+    const link = (event.target as Element | null)?.closest?.('a')
+    if (!link?.href) return
+    const url = new URL(link.href, location.href)
+
+    const social = { 'instagram.com': 'instagram', 'threads.com': 'threads' }[url.hostname.replace(/^www\./, '')]
+    if (social) return trackSocialClick(social)
+
+    if (url.origin !== location.origin || url.pathname !== '/contact' || path === '/contact') return
+    trackContactClick(
+      link.closest('header.masthead') ? 'navbar'
+        : link.closest('footer') ? 'footer'
+          : path === '/' ? 'home'
+            : path.startsWith('/projects/') ? 'product_page'
+              : path.startsWith('/services/') ? 'service_page'
+                : path === '/pricing' ? 'pricing_page'
+                  : 'other'
+    )
+  }
+
+  return { trackLinkClick, trackProjectView, trackProjectDemoClick, trackContactClick, trackContactSubmit, trackSocialClick }
 }

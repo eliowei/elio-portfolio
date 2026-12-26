@@ -33,10 +33,10 @@ const writeStorage = (key: string, value: string) => {
   }
 }
 
-// Removes the _ga cookies already set (host and parent-domain variants).
-const clearGaCookies = () => {
+// Removes the Google Analytics (_ga) and Clarity (_clck, _clsk) cookies already set (host and parent-domain variants).
+const clearAnalyticsCookies = () => {
   const hosts = location.hostname.split('.').map((_, i, parts) => parts.slice(i).join('.'))
-  const names = document.cookie.split(';').map(c => c.split('=')[0]!.trim()).filter(name => name.startsWith('_ga'))
+  const names = document.cookie.split(';').map(c => c.split('=')[0]!.trim()).filter(name => /^_(ga|clck|clsk)/.test(name))
 
   for (const name of names) {
     for (const domain of [undefined, ...hosts, ...hosts.map(host => `.${host}`)]) {
@@ -112,7 +112,7 @@ export const useConsent = () => {
       canChoose.value = true
       if (consent.analytics) return allow()
       block()
-      clearGaCookies()
+      clearAnalyticsCookies()
       return
     }
 
@@ -150,7 +150,7 @@ export const useConsent = () => {
   const reject = () => {
     save(false)
     block()
-    clearGaCookies()
+    clearAnalyticsCookies()
     // A script that is already running can only be unloaded by loading the page again.
     if (isLoaded) location.reload()
   }

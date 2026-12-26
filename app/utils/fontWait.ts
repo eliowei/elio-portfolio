@@ -1,9 +1,10 @@
-// CJK web fonts and the first-load cover that hides them swapping in.
-// Inlined in <head> (see nuxt.config.ts). The font CSS is added by script, so it never blocks painting;
-// the app's own stylesheet still does, so the cover shows once that has arrived.
-const LIMIT_MS = 2500
+// First-load cover that hides the web fonts swapping in. Inlined in <head> (see nuxt.config.ts).
+// It never waits long: LIMIT_MS counts from the start of the navigation, so on a slow connection the page is shown
+// straight away with system fonts, and the web fonts swap in when they arrive.
+const LIMIT_MS = 1200
 
-export const fontsUrl = 'https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap'
+// The concept demos under /demo still use the Google-hosted families; the main site has its own subsets (css/fonts.css).
+const demoFontsUrl = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap'
 
 // Sketchbook cover: Elio flies along on his pencil and draws a red line as the fonts arrive (--font-wait, 0 to 1).
 // (A background percentage is relative to the free space, hence the offsets.)
@@ -21,21 +22,18 @@ html[data-font-wait=done]::before,html[data-font-wait=done]::after{opacity:0;poi
 `
 
 export const fontWaitScript = `(function(){
-var link=document.createElement('link'),css=new Promise(function(ok){link.onload=link.onerror=ok});
-link.rel='stylesheet';link.href='${fontsUrl}';document.head.appendChild(link);
-if(location.pathname.indexOf('/demo')===0||!document.fonts)return;
-var root=document.documentElement,over=false;
+if(location.pathname.indexOf('/demo')===0){var link=document.createElement('link');link.rel='stylesheet';link.href='${demoFontsUrl}';document.head.appendChild(link);return}
+var left=${LIMIT_MS}-performance.now();
+if(!document.fonts||left<300)return;
+var root=document.documentElement,over=false,best=0,timer;
 root.setAttribute('data-font-wait','');
-var best=0,timer;
-// 0.3 once the font CSS is in, then the share of requested font files that have arrived. Never moves back.
+// The share of requested font files that have arrived. Never moves back.
 function progress(v){if(v>best){best=v;root.style.setProperty('--font-wait',v.toFixed(3))}}
 function count(){var got=0,all=0;document.fonts.forEach(function(f){if(f.status==='loading')all++;else if(f.status==='loaded'){got++;all++}});if(all)progress(.3+.7*got/all)}
-function done(){if(over)return;over=true;clearInterval(timer);progress(1);setTimeout(function(){root.setAttribute('data-font-wait','done');setTimeout(function(){root.removeAttribute('data-font-wait');root.style.removeProperty('--font-wait')},300)},250)}
+function done(){if(over)return;over=true;clearInterval(timer);progress(1);root.setAttribute('data-font-wait','done');setTimeout(function(){root.removeAttribute('data-font-wait');root.style.removeProperty('--font-wait')},300)}
+setTimeout(done,left);
 document.addEventListener('DOMContentLoaded',function(){
-requestAnimationFrame(function(){
-setTimeout(done,${LIMIT_MS});
-css.then(function(){requestAnimationFrame(function(){
 document.body.offsetHeight;
 progress(.3);if(!over)timer=setInterval(count,100);
-document.fonts.ready.then(done)})})})})
+document.fonts.ready.then(done)})
 })()`

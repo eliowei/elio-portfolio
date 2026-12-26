@@ -2,7 +2,7 @@
   <aside id="cookie-consent" class="cookie-note" role="region" aria-label="Cookie 使用說明">
     <p class="cookie-note-title">關於分析 Cookie</p>
     <p class="cookie-note-text">
-      <template v-if="mode === 'choice'">本網站想使用 Google Analytics 的分析 Cookie 了解大家怎麼瀏覽，作為改善內容的參考。你同意之後才會載入，不同意也能完整使用網站。</template>
+      <template v-if="mode === 'choice'">本網站想使用 Google Analytics 與 Microsoft Clarity 的分析 Cookie 了解大家怎麼瀏覽，作為改善內容的參考。你同意之後才會載入，不同意也能完整使用網站。</template>
       <template v-else>本網站使用 Cookie 分析流量，以改善瀏覽體驗。</template>
       <NuxtLink to="/privacy">隱私權說明</NuxtLink>
     </p>
@@ -36,7 +36,7 @@ const emit = defineEmits<{ accept: [], reject: [], dismiss: [] }>()
   border-radius: 2% 3% 3% 2% / 4% 3% 5% 2%;
   box-shadow: 2px 3px 0 #8e6c483b, 0 10px 24px #5a3d2a22;
   color: #332d28;
-  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-family: "Sketch Body", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   font-size: .875rem;
   line-height: 1.55;
 }

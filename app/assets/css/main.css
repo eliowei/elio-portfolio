@@ -1,12 +1,13 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "./fonts.css";
 
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: "Sketch Body", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   background-color: var(--color-surface);
   color: var(--color-primary);
 }
@@ -28,21 +29,6 @@ body {
   --color-surface: #faf7ef;
   --color-surface-container: #ffffff;
   --color-surface-container-low: #f0ebde;
-
-  /* Washi palette */
-  --color-washi: #fbf8f2;
-  --color-washiDarker: #f3efe6;
-  --color-washiCard: #ffffff;
-  --color-sumi: #1c1d1f;
-  --color-sumiMuted: #585a5e;
-  --color-vermilion: #b93d31;
-  --color-vermilionDark: #a63227;
-  --color-matcha: #50664d;
-  --color-paperBorder: #e6e1d5;
-
-  --shadow-washi-sm: 0 2px 8px -2px #1c1d1f0a, 0 1px 3px #1c1d1f08;
-  --shadow-washi-md: 0 8px 24px -4px #1c1d1f0f, 0 3px 6px #1c1d1f0a;
-  --shadow-washi-lg: 0 16px 36px -6px #1c1d1f14, 0 6px 12px #1c1d1f0a;
 }
 
 .dark {
@@ -57,70 +43,7 @@ body {
   --color-surface: #101012;
   --color-surface-container: #19191d;
   --color-surface-container-low: #161619;
-
-  --color-washi: #1c1b19;
-  --color-washiDarker: #26231f;
-  --color-washiCard: #23211e;
-  --color-sumi: #f5ecdf;
-  --color-sumiMuted: #c0b5a6;
-  --color-vermilion: #f19a88;
-  --color-matcha: #a6bb9e;
-  --color-paperBorder: #423b33;
 }
-
-/* ── Marquee ───────────────────────────────────── */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-@keyframes marquee-reverse {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
-}
-
-.animate-marquee         { animation: marquee 30s linear infinite; }
-.animate-marquee-reverse { animation: marquee-reverse 30s linear infinite; }
-
-/* ── Components ────────────────────────────────── */
-.project-card {
-  @apply relative bg-surface-container border border-outline-variant overflow-hidden flex flex-col;
-}
-
-.skill-item {
-  @apply flex justify-between items-center transition-all duration-200;
-}
-
-.skill-item:hover .skill-name {
-  @apply translate-x-2 text-primary;
-}
-
-.skill-item:hover .skill-degree {
-  @apply opacity-100;
-}
-
-.skill-name {
-  @apply text-secondary transition-transform duration-200;
-}
-
-.skill-degree {
-  @apply text-[10px] text-secondary opacity-0 transition-opacity duration-200;
-}
-
-.studio-serif {
-  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "Georgia", serif;
-}
-
-/* Keep the monochrome theme reveal independent of page transitions. */
-html.theme-reveal::view-transition-old(root),
-html.theme-reveal::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html.theme-reveal::view-transition-old(root) { z-index: 1; }
-html.theme-reveal::view-transition-new(root) { z-index: 2; }
-html.theme-reveal::view-transition-group(root) { animation-duration: 1100ms; }
-html.theme-reveal::view-transition { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

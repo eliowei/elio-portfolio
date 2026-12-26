@@ -1,7 +1,17 @@
-import { fontsUrl, fontWaitScript, fontWaitStyle } from './app/utils/fontWait'
+import { readdirSync, readFileSync } from 'node:fs'
+import { services } from './app/data/services'
+import { fontWaitScript, fontWaitStyle } from './app/utils/fontWait'
+
+// Dynamic routes are invisible to the prerenderer (it does not crawl links), so every case and service page is listed.
+const prerenderedPages = [
+  '/', '/contact', '/privacy', '/pricing',
+  ...services.map(service => `/services/${service.slug}`),
+  ...readdirSync('content/projects').map(file => `/projects/${file.replace(/\.md$/, '')}`)
+]
+
 // Security headers for every route. The CSP is Report-Only for now (violations show in the browser console, nothing is blocked); promote it to
 // `Content-Security-Policy` once a pass over the pages shows no violations. 'unsafe-inline' is needed by the inline font-wait script and styles in app.head.
-// Third parties: Google Fonts (fontWait.ts), Google Tag Manager (its container also loads Microsoft Clarity), EmailJS (contact form).
+// Third parties: Google Fonts (demo pages only, see fontWait.ts), Google Tag Manager (its container also loads Microsoft Clarity), EmailJS (contact form).
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -44,7 +54,6 @@ export default defineNuxtConfig({
         lang: 'zh-Hant'
       },
       style: [{ innerHTML: fontWaitStyle, tagPriority: 'critical' }],
-      noscript: [{ innerHTML: `<link rel="stylesheet" href="${fontsUrl}">` }],
       script: [{ innerHTML: fontWaitScript, tagPriority: 'critical' }],
       link: [
         {
@@ -90,15 +99,27 @@ export default defineNuxtConfig({
   },
   fonts: {
     families: [
-      {
-        name: 'Inter',
-        provider: 'google'
-      },
-      // Large CJK families load from Google without blocking the first paint (see app/utils/fontWait.ts).
+      // Loaded from Google by the demo pages (see app/utils/fontWait.ts).
       { name: 'Noto Sans TC', provider: 'none' },
       { name: 'Noto Serif TC', provider: 'none' },
-      { name: 'Klee One', provider: 'none' }
+      // Self-hosted subsets (see scripts/subset-fonts.py).
+      { name: 'Sketch Heading', provider: 'none' },
+      { name: 'Sketch Body', provider: 'none' }
     ]
+  },
+  nitro: {
+    prerender: { routes: prerenderedPages }
+  },
+  hooks: {
+    // The main-site fonts only contain the characters in use: warn when the copy has outgrown them.
+    'build:before': () => {
+      const known = new Set(readFileSync('app/assets/fonts/chars.txt', 'utf8'))
+      const files = ['app', 'content/projects']
+        .flatMap(dir => readdirSync(dir, { recursive: true, encoding: 'utf8' }).map(file => `${dir}/${file}`))
+        .filter(file => /\.(vue|ts|md)$/.test(file) && !/pages[\\/]demo|maori/.test(file))
+      const missing = new Set(files.flatMap(file => [...readFileSync(file, 'utf8')]).filter(char => /\p{Script=Han}/u.test(char) && !known.has(char)))
+      if (missing.size) console.warn(`\n[fonts] 字型缺字：${[...missing].join('')}，請執行 python scripts/subset-fonts.py\n`)
+    }
   },
   routeRules: {
     '/**': {

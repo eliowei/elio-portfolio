@@ -1,6 +1,5 @@
 <template>
   <ClientOnly>
-    <PageOverlay />
     <Transition name="cookie">
       <CookieBanner v-if="banner" :mode="banner" @accept="accept" @reject="reject" @dismiss="dismiss" />
     </Transition>

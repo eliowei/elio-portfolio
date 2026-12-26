@@ -1,5 +1,5 @@
 <template>
-  <div id="page-top" class="sketchbook" tabindex="-1">
+  <div id="page-top" class="sketchbook" tabindex="-1" @click.capture="trackLinkClick($event, route.path)">
     <div class="paper-tear paper-tear--page" aria-hidden="true"><span class="paper-tear-intact"></span><span class="paper-tear-bits"></span></div>
     <a href="#main" class="sr-only focus:not-sr-only">跳到主要內容</a>
     <header class="sheet masthead" :class="{ 'is-floating': scrolled, 'is-tucked': hideHeader && !menuOpen }">
@@ -32,7 +32,7 @@
       <nav aria-label="頁尾導覽"><NuxtLink v-for="link in links" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink></nav>
       <div class="note-social">
         <a href="https://www.instagram.com/z220168722/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><UIcon name="i-lucide-instagram" aria-hidden="true" /></a>
-        <a href="https://www.threads.com/@eliolee0925" target="_blank" rel="noopener noreferrer" aria-label="Threads"><svg class="social-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 7.7C18.4 3.9 15.9 2 12 2 6.4 2 3.5 5.5 3.5 12S6.4 22 12 22c5 0 8.5-2.7 8.5-6.5 0-3.5-3.1-5.5-7.5-5.5-3.4 0-5.1 1.5-5.1 3.5 0 1.7 1.3 2.9 3.3 2.9 2.8 0 4.1-1.8 4.1-5.2 0-3.1-1.4-4.8-3.9-4.8-1.5 0-2.7.6-3.5 1.7"/></svg></a>
+        <a :href="threadsUrl" target="_blank" rel="noopener noreferrer" aria-label="Threads"><svg class="social-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 7.7C18.4 3.9 15.9 2 12 2 6.4 2 3.5 5.5 3.5 12S6.4 22 12 22c5 0 8.5-2.7 8.5-6.5 0-3.5-3.1-5.5-7.5-5.5-3.4 0-5.1 1.5-5.1 3.5 0 1.7 1.3 2.9 3.3 2.9 2.8 0 4.1-1.8 4.1-5.2 0-3.1-1.4-4.8-3.9-4.8-1.5 0-2.7.6-3.5 1.7"/></svg></a>
         <NuxtLink to="/contact" aria-label="合作洽詢"><UIcon name="i-lucide-mail" aria-hidden="true" /></NuxtLink>
       </div>
     </footer>
@@ -43,7 +43,10 @@
 </template>
 
 <script setup>
+import { threadsUrl } from '~/data/contact'
+
 const route = useRoute()
+const { trackLinkClick } = useAnalytics()
 const menuId = useId()
 const menuButton = ref(null)
 const menuOpen = ref(false)
@@ -56,6 +59,7 @@ const homeLink = hash => route.path === '/' ? hash : '/' + hash
 const links = computed(() => [
   { label: '首頁', to: homeLink('#page-top') },
   { label: '服務', to: homeLink('#services') },
+  { label: '價格', to: '/pricing' },
   { label: '作品', to: homeLink('#projects') },
   { label: '合作流程', to: route.path === '/contact' ? '#contact-process' : homeLink('#process') },
   { label: '關於', to: homeLink('#about') },
@@ -66,7 +70,9 @@ const activeLabel = computed(() =>
   route.path === '/' ? '首頁'
     : route.path.startsWith('/projects') ? '作品'
       : route.path === '/contact' ? '合作流程'
-        : null)
+        : route.path.startsWith('/services') ? '服務'
+          : route.path === '/pricing' ? '價格'
+            : null)
 
 function closeMenu() {
   if (!menuOpen.value) return

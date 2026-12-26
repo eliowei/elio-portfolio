@@ -11,7 +11,7 @@
           <p>{{ project.description }}</p>
           <ul class="case-tags" aria-label="專案標籤"><li v-for="tag in project.tags" :key="tag">{{ tag }}</li></ul>
           <div class="case-actions">
-            <NuxtLink v-if="project.demo" :to="project.demo" external target="_blank" rel="noopener noreferrer" class="ink-button"><UIcon name="i-lucide-external-link" aria-hidden="true" /> {{ isConcept ? '前往展示網站' : '前往實際網站' }} ↗</NuxtLink>
+            <NuxtLink v-if="project.demo" :to="project.demo" external target="_blank" rel="noopener noreferrer" class="ink-button" @click="trackProjectDemoClick({ id: project.slug, title: project.title.trim() })"><UIcon name="i-lucide-external-link" aria-hidden="true" /> {{ isConcept ? '前往展示網站' : '前往實際網站' }} ↗</NuxtLink>
             <NuxtLink v-else-if="pricing" to="#case-pricing" class="ink-button">查看導入方案 ↓</NuxtLink>
           </div>
         </div>
@@ -27,7 +27,7 @@
           </svg>
           <svg class="case-cover-rays" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path d="m7 16-2-9m11 8 6-11m0 18 12-5" /></svg>
           <div ref="heroPhoto" class="case-photo">
-            <NuxtImg :src="project.cover" :alt="project.title.trim() + '的專案畫面'" sizes="100vw lg:640px" width="960" fetchpriority="high" />
+            <NuxtImg :src="project.cover" :alt="project.title.trim() + '的專案畫面'" sizes="xs:100vw sm:100vw lg:640px" width="960" fetchpriority="high" />
           </div>
           <span class="case-cover-elio case-cover-elio--press" aria-hidden="true">
             <img src="/images/sketchbook/pose-tape-press.webp" width="340" height="379" alt="貼膠帶的 Elio 手繪人物" aria-hidden="true">
@@ -197,7 +197,7 @@
             <p>{{ plan.subtitle }}</p>
             <p class="case-price">{{ plan.price != null ? 'NT$ ' + numberFormat.format(plan.price) : plan.priceText }} <small v-if="plan.suffix">{{ plan.suffix }}</small></p>
             <ul class="case-checklist"><li v-for="feature in plan.features" :key="feature"><UIcon name="i-lucide-square-check-big" aria-hidden="true" />{{ feature }}</li></ul>
-            <NuxtLink :to="contactLink(plan.button.link, plan.price != null ? 'line_oa_template' : 'line_oa_advanced')" class="ink-button">{{ plan.button.text }} ↗</NuxtLink>
+            <NuxtLink :to="contactLink(plan.button.link, 'line_oa_template')" class="ink-button" @click="draft = plan.price == null ? '想了解 LINE Bot 擴充功能：' : ''">{{ plan.button.text }} ↗</NuxtLink>
           </article>
         </div>
       </section>
@@ -257,6 +257,7 @@
 import { takeWorkCover } from '~/utils/work-page-transition'
 
 const props = defineProps({ project: { type: Object, required: true } })
+const { trackProjectDemoClick } = useAnalytics()
 const returnWork = useState('return-work-slug', () => null)
 function rememberReturnedWork(event) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -374,6 +375,7 @@ async function stepImage(step) {
   if (requestedImage === next) imageIndex.value = next
 }
 
+const draft = useState('inquiry-draft', () => '') // prefills the message on /contact
 function contactLink(path, service) {
   return path === '/contact' && service ? { path, query: { service } } : path
 }

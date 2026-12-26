@@ -8,6 +8,7 @@
         </ul>
       </div>
       <p class="paper-note inquiry-paper inquiry-tip">如果你已經有網站、品牌資料或參考範例，也可以一併提供，讓我們更快釐清需求。</p>
+      <p class="inquiry-threads">不想填表單？也可以在脆上私訊我。<a :href="threadsUrl" target="_blank" rel="noopener noreferrer" class="ink-button ink-outline">脆 {{ threadsHandle }} ↗</a></p>
 
       <svg class="contact-scenery inquiry-tip-leaves" viewBox="0 0 88 98" aria-hidden="true">
         <path d="M8 93C25 78 42 54 57 13m-18 44C23 57 12 47 8 33c16-1 30 8 31 24Zm8-16c17 0 31-8 38-22-16-3-32 6-38 22Zm8-16C43 21 43 11 48 2c8 5 12 15 7 23ZM27 73C16 72 8 66 3 55c13-2 25 6 24 18Zm3-4c12 7 26 6 37-5-13-5-25-4-37 5Z" />
@@ -122,6 +123,7 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '#ui/types'
+import { threadsHandle, threadsUrl } from '~/data/contact'
 import { services } from '~/data/services'
 
 const { sendMail } = useContact()
@@ -153,7 +155,7 @@ const state = reactive<Schema>({
   email: '',
   projectType: '',
   budget: '',
-  message: ''
+  message: useState('inquiry-draft', () => '').value // filled in by the estimator on /pricing
 })
 
 const projectOptions = [

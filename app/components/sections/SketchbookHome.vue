@@ -13,7 +13,7 @@
             <NuxtLink id="hero-work-link" to="#projects" class="ink-button ink-outline">查看作品 ▷</NuxtLink>
           </div>
         </div>
-        <NuxtImg src="/images/sketchbook/desk.webp" alt="戴圓框眼鏡的 Elio 坐在桌前設計網站" id="hero-illustration" class="hero-art" width="1440" height="810" sizes="100vw lg:740px" fetchpriority="high" />
+        <NuxtImg src="/images/sketchbook/desk.webp" alt="戴圓框眼鏡的 Elio 坐在桌前設計網站" id="hero-illustration" class="hero-art" width="1440" height="810" sizes="xs:100vw sm:100vw lg:740px" quality="70" fetchpriority="high" />
         <ClientOnly><LazyHandDrawnScene /></ClientOnly>
       </section>
 
@@ -21,16 +21,17 @@
         <div class="services-intro">
           <p class="note-index"><span>01</span> Services</p>
           <h2 id="services-title">我能提供哪些服務？</h2>
-          <p>從品牌網站到系統整合，依照你的需求，提供合適的網站解決方案。</p>
+          <p>從品牌網站到系統整合，依照你的需求，提供合適的網站解決方案。<NuxtLink to="/pricing" class="text-link">看價格與工期</NuxtLink></p>
         </div>
         <svg class="scenery pencil-rays rays-services" viewBox="0 0 36 34" fill="none" aria-hidden="true">
           <path d="M6 13Q5 8 3 5m12 10L17 2m5 18q5-6 12-9" />
         </svg>
         <div class="service-notes">
-          <NuxtLink v-for="service in services" :key="service.id" :data-service-card="service.id" :to="{ path: '/contact', query: { service: service.id } }" class="paper-note">
+          <NuxtLink v-for="service in services" :key="service.id" :data-service-card="service.id" :to="'/services/' + service.slug" class="paper-note">
             <PencilIcon :name="service.icon" />
             <h3>{{ service.title }}</h3>
             <p>{{ service.description }}</p>
+            <p class="service-price">{{ priceLabel(service) }}</p>
           </NuxtLink>
         </div>
       </section>
@@ -122,8 +123,11 @@
         <div>
           <p class="note-index"><span>05</span> Let’s Create</p>
           <h2 id="contact-title">一起開始你的網站計畫吧！</h2>
-          <p>無論是品牌網站、活動頁面，或客製化功能，<br class="hidden sm:block">都歡迎和我聊聊，一起確認網站需要做到什麼。</p>
-          <NuxtLink to="/contact" class="ink-button"><UIcon name="i-lucide-mail" aria-hidden="true" /> 合作洽詢 ↗</NuxtLink>
+          <p>無論是品牌網站、活動頁面，或系統開發，<br class="hidden sm:block">都歡迎和我聊聊，一起確認網站需要做到什麼。</p>
+          <div class="note-actions">
+            <NuxtLink to="/contact" class="ink-button"><UIcon name="i-lucide-mail" aria-hidden="true" /> 合作洽詢 ↗</NuxtLink>
+            <a :href="threadsUrl" target="_blank" rel="noopener noreferrer" class="ink-button ink-outline">用脆私訊我 ↗</a>
+          </div>
         </div>
         <svg class="scenery pencil-cloud" viewBox="0 0 78 32" fill="none" aria-hidden="true">
           <path d="M4 25q5-10 16-8 3-10 14-8 7-9 17-4 6 3 6 9 13-3 17 7-27 4-69 4" />
@@ -131,12 +135,19 @@
         <img src="/images/sketchbook/inquiry-mountain-right.webp" alt="手繪山景插圖" aria-hidden="true" width="560" height="212" loading="lazy" decoding="async" class="scenery scenery-mountain">
       </section>
     </main>
+    <!-- Foreground: leaves close to the eye, out of focus, in the margins of wide screens only. -->
+    <div class="foreground" aria-hidden="true">
+      <svg v-for="side in 4" :key="side" class="foreground-leaf" viewBox="0 0 74 96">
+        <path d="M8 90Q33 59 60 10m-23 39Q17 48 14 27q21 2 23 22Zm9-14Q47 15 65 7q0 20-19 28ZM29 63q15-17 36-13-11 18-36 13Zm-8 10Q5 69 5 53q16 5 16 20Z" />
+      </svg>
+    </div>
 
   </SketchbookFrame>
 </template>
 
 <script setup>
-import { services } from '~/data/services'
+import { threadsUrl } from '~/data/contact'
+import { formatPrice, priceLabel, services, weeksLabel } from '~/data/services'
 
 defineProps({ projects: { type: Array, default: () => [] } })
 
@@ -193,11 +204,13 @@ const steps = [
   { title: '測試上線', description: '測試與正式發布', icon: 'i-lucide-rocket' },
 ]
 const strengths = ['設計與前端開發整合，重視使用者體驗與細節', '能串接 LINE OA 與內容後台，上線後可自行更新', '直接溝通，彈性合作']
+const costAnswer = services.filter(service => service.price !== null)
+  .map(service => `${service.title} ${formatPrice(service.price)} 起、${weeksLabel(service)}`).join('；') + '。LINE Bot 擴充功能與系統開發依需求報價，價格頁可以先試算。'
 const questions = [
-  { q: '網站費用與製作時間怎麼估？', a: '品牌網站依頁面數量、功能、素材與預計上線時間評估，確認範圍後再報價；LINE OA 商家管理平台已有公開方案，可參考該案例頁。' },
+  { q: '網站費用與製作時間怎麼估？', a: costAnswer },
   { q: '沒有完整文案或照片可以先討論嗎？', a: '可以。先提供現有資料與想介紹的服務，合作前再確認要補哪些素材。' },
   { q: '上線後可以自己更新內容嗎？', a: '可以依更新頻率和內容規劃管理方式，後台與交接範圍會在報價時確認。' },
-  { q: '網站包含 SEO 或 LINE 整合嗎？', a: '網站提供基本搜尋與社群分享設定，持續 SEO 經營和 LINE 整合可另外討論。' },
+  { q: '網站包含 SEO 或 LINE 整合嗎？', a: '網站包含基本 SEO 設定，並提交到 Google 和 Bing 搜尋，但不保證排名。持續 SEO 經營和 LINE 整合可另外討論。' },
 ]
 </script>
 
