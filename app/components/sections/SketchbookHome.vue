@@ -78,10 +78,12 @@
       </section>
 
       <section id="about" data-scroll-reveal class="note-about" aria-labelledby="about-title">
-        <div>
+        <div class="about-copy">
           <p class="note-index"><span>04</span> About</p>
           <h2 id="about-title">關於我</h2>
-          <p>我是一位從事網站設計與前端開發的工程師。喜歡把資訊整理成好讀的頁面，讓品牌有一個好用、耐看的網站。</p>
+          <p>我是 Elio，做網站設計與前端開發，也幫店家串接 LINE 和管理後台。</p>
+          <p>從介紹品牌的網站、一頁式活動頁，到 LINE 預約、後台和自動化工具，我都能從規劃做到上線。不限產業，剛起步、還沒想清楚要做什麼，也可以先聊聊。</p>
+          <p>我習慣先弄懂客人會問什麼、店家每天要處理什麼，再決定頁面怎麼排、功能要不要做。用不到的功能，我會直接說不需要。</p>
         </div>
         <svg class="scenery pencil-rays rays-about" viewBox="0 0 36 34" fill="none" aria-hidden="true">
           <path d="M6 13Q5 8 3 5m12 10L17 2m5 18q5-6 12-9" />
@@ -203,7 +205,7 @@ const steps = [
   { title: '開發實作', description: '功能開發與整合', icon: 'i-lucide-code-xml' },
   { title: '測試上線', description: '測試與正式發布', icon: 'i-lucide-rocket' },
 ]
-const strengths = ['設計與前端開發整合，重視使用者體驗與細節', '能串接 LINE OA 與內容後台，上線後可自行更新', '直接溝通，彈性合作']
+const strengths = ['設計和開發都由我做，畫面和成品不會有落差', '網站、LINE 和後台可以一起規劃，不用分開找人', '從討論到上線都直接找我，價格和工期先講清楚']
 const costAnswer = services.filter(service => service.price !== null)
   .map(service => `${service.title} ${formatPrice(service.price)} 起、${weeksLabel(service)}`).join('；') + '。LINE Bot 擴充功能與系統開發依需求報價，價格頁可以先試算。'
 const questions = [

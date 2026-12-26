@@ -110,7 +110,8 @@
 .process-arrow-ink { opacity: 0; }
 .process-notes li:nth-child(2n) { rotate: 1deg; }
 
-.note-about { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,.65fr) minmax(0,1fr); gap: clamp(.75rem,3vw,2rem); align-items: center; padding: .75rem 5% 1.5rem 4%; }
+.about-copy p + p { margin-top: .75rem; }
+.note-about { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.55fr) minmax(0,.9fr); gap: clamp(.75rem,3vw,2rem); align-items: center; padding: .75rem 5% 1.5rem 4%; }
 .polaroid { position: relative; justify-self: center; width: min(100%, 172px); padding: .5rem .5rem .75rem; border: 1px solid var(--rule); background: var(--card); rotate: -9deg; box-shadow: 3px 4px 0 #997b5740; }
 .polaroid img { width: 100%; height: auto; aspect-ratio: 1.1; object-fit: cover; object-position: center 22%; }
 .about-note { padding: 1rem; rotate: -2deg; }
@@ -159,7 +160,7 @@
   @media (prefers-reduced-motion: no-preference) { .sketchbook .note-works { padding-inline-start: 4rem; } }
   .process-notes { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .process-notes li:nth-child(2) .process-arrow { display: none; }
-  .note-about { grid-template-columns: minmax(0,1fr) minmax(0,.6fr); }
+  .note-about { grid-template-columns: minmax(0,1fr); }
   .note-contact { grid-template-columns: minmax(0,.45fr) minmax(0,1fr); gap: .5rem; padding: 1rem 0; }
   .note-contact h2 { font-size: 1.25rem; }
   .note-contact p { font-size: .875rem; }
